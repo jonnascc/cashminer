@@ -139,7 +139,7 @@
           <button onclick="toggleApiModal(false)" class="text-xs text-slate-400 hover:text-white cursor-pointer">Fechar ✕</button>
         </div>
         <p class="text-sm text-slate-400 mb-5">
-          Para que a busca de tendências e o gerador de roteiros funcionem usando o modelo <strong class="text-slate-200">Gemini 2.5 Flash</strong>, insira sua chave abaixo. Você pode obter uma chave gratuita no Google AI Studio.
+          Para que a busca de tendências e o gerador de roteiros funcionem usando o modelo <strong class="text-slate-200">Gemini 3.8 Flash</strong>, insira sua chave abaixo. Você pode obter uma chave gratuita no Google AI Studio.
         </p>
 
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -196,8 +196,8 @@
               </select>
             </div>
             <div class="flex items-end">
-              <button onclick="runProductRadar()" id="radar-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow transition cursor-pointer">
-                Minerar Produtos com IA
+              <button onclick="runProductRadar()" id="radar-btn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-70 disabled:cursor-not-allowed text-white text-sm font-semibold shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Minerar Produtos com IA</span>
               </button>
             </div>
           </div>
@@ -232,9 +232,20 @@
             <input id="copy-benefit" type="text" placeholder="Ex: Mantém pacotes de alimentos crocantes sem precisar de pregador" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
 
-          <button onclick="generateCopy()" id="copy-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold shadow transition cursor-pointer">
-            Gerar Roteiro Completo
+          <button onclick="generateCopy()" id="copy-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-70 disabled:cursor-not-allowed text-white text-sm font-semibold shadow transition inline-flex items-center gap-2 cursor-pointer">
+            <span>Gerar Roteiro Completo</span>
           </button>
+        </div>
+
+        <!-- LOADING DO GERADOR DE CONTEÚDO -->
+        <div id="copy-loading-box" class="hidden glass-card rounded-2xl p-6 border border-indigo-500/30">
+          <div class="flex items-center gap-4">
+            <div class="w-8 h-8 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <div>
+              <p id="copy-loading-status" class="text-sm font-semibold text-white">Conectando ao Gemini 3.8 Flash...</p>
+              <p id="copy-loading-timer" class="text-xs text-slate-400 mt-0.5">Elaborando ganchos, cenas e CTA • 0s</p>
+            </div>
+          </div>
         </div>
 
         <div id="copy-output-box" class="hidden glass-card rounded-2xl p-6 space-y-4">
@@ -337,7 +348,6 @@
     const loginError = document.getElementById("login-error");
     const loginBtn = document.getElementById("login-btn");
 
-    // Monitora estado de autenticação
     onAuthStateChanged(auth, (user) => {
       loadingScreen.classList.add("hidden");
       if (user) {
@@ -350,7 +360,6 @@
       }
     });
 
-    // Submissão de Login
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginError.classList.add("hidden");
@@ -379,7 +388,6 @@
       }
     });
 
-    // Logout global
     window.handleLogout = async () => {
       await signOut(auth);
     };
@@ -387,6 +395,7 @@
 
   <script>
     const GEMINI_STORAGE_KEY = "cashminer_gemini_api_key";
+    const SPINNER_SVG = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
 
     function getGeminiKey() {
       return localStorage.getItem(GEMINI_STORAGE_KEY) || "";
@@ -450,7 +459,7 @@
       });
     }
 
-    async function callGemini(promptText) {
+    async function callGemini(promptText, onStatus) {
       const apiKey = getGeminiKey();
       if (!apiKey) {
         toggleApiModal(true);
@@ -458,21 +467,73 @@
       }
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }]
-        })
-      });
+      const maxRetries = 3;
 
-      if (!res.ok) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        if (onStatus) {
+          onStatus(
+            attempt === 1
+              ? "Consultando o Gemini 3.8 Flash em tempo real..."
+              : `Servidor do Google com alta demanda. Reconectando automaticamente (tentativa ${attempt}/${maxRetries})...`
+          );
+        }
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+
+        if (res.ok) {
+          if (onStatus) onStatus("Formatando resposta...");
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        }
+
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || "Erro ao consultar a API Gemini.");
-      }
+        const msg = errData?.error?.message || "Erro ao consultar a API Gemini.";
 
-      const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if ((res.status === 503 || res.status === 429) && attempt < maxRetries) {
+          const waitSec = attempt * 2;
+          if (onStatus) {
+            onStatus(`Fila momentânea no servidor. Nova tentativa em ${waitSec}s (${attempt}/${maxRetries})...`);
+          }
+          await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
+          continue;
+        }
+
+        throw new Error(msg);
+      }
+    }
+
+    function renderRadarLoading() {
+      const skeletons = Array(4).fill(`
+        <div class="glass-card rounded-2xl p-5 space-y-3 animate-pulse">
+          <div class="flex justify-between gap-4">
+            <div class="h-4 bg-slate-800 rounded w-2/3"></div>
+            <div class="h-4 bg-slate-800 rounded-full w-20"></div>
+          </div>
+          <div class="h-3 bg-slate-800/80 rounded w-full"></div>
+          <div class="h-12 bg-slate-900 rounded-xl w-full"></div>
+          <div class="h-8 bg-slate-800/60 rounded-xl w-full"></div>
+        </div>
+      `).join("");
+
+      return `
+        <div class="col-span-full glass-card rounded-2xl p-5 border border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <div>
+              <p id="radar-status-text" class="text-sm font-semibold text-white">Consultando o Gemini 3.8 Flash em tempo real...</p>
+              <p class="text-xs text-slate-400">Avaliando apelo visual, dor resolvida e potencial de viralização</p>
+            </div>
+          </div>
+          <span id="radar-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-indigo-300">0s</span>
+        </div>
+        ${skeletons}
+      `;
     }
 
     async function runProductRadar() {
@@ -482,8 +543,15 @@
       const container = document.getElementById("radar-results");
 
       btn.disabled = true;
-      btn.textContent = "Analisando tendências...";
-      container.innerHTML = `<div class="col-span-full text-center text-sm text-slate-400 py-8">Buscando oportunidades de alta conversão com IA...</div>`;
+      btn.innerHTML = `${SPINNER_SVG}<span>Processando...</span>`;
+      container.innerHTML = renderRadarLoading();
+
+      let seconds = 0;
+      const timerInterval = setInterval(() => {
+        seconds++;
+        const timerEl = document.getElementById("radar-timer");
+        if (timerEl) timerEl.textContent = `${seconds}s`;
+      }, 1000);
 
       const prompt = `Atue como um estrategista de marketing de afiliados faceless. Sugira 4 ideias específicas de produtos físicos ou digitais com alto potencial viral para vídeos curtos sem rosto no nicho "${niche}" para o mercado "${market}".
 Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
@@ -497,7 +565,11 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
 ]`;
 
       try {
-        const raw = await callGemini(prompt);
+        const raw = await callGemini(prompt, (statusMsg) => {
+          const statusEl = document.getElementById("radar-status-text");
+          if (statusEl) statusEl.textContent = statusMsg;
+        });
+
         const cleaned = raw.replace(/```json|```/g, "").trim();
         const items = JSON.parse(cleaned);
 
@@ -522,10 +594,11 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
           </div>
         `).join("");
       } catch (err) {
-        container.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-red-950/50 border border-red-800 text-xs text-red-300">${err.message}</div>`;
+        container.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-red-950/50 border border-red-800 text-xs text-red-300">⚠️ ${err.message}</div>`;
       } finally {
+        clearInterval(timerInterval);
         btn.disabled = false;
-        btn.textContent = "Minerar Produtos com IA";
+        btn.innerHTML = `<span>Minerar Produtos com IA</span>`;
       }
     }
 
@@ -540,6 +613,9 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
       const format = document.getElementById("copy-format").value;
       const benefit = document.getElementById("copy-benefit").value.trim();
       const btn = document.getElementById("copy-btn");
+      const loadingBox = document.getElementById("copy-loading-box");
+      const statusEl = document.getElementById("copy-loading-status");
+      const timerEl = document.getElementById("copy-loading-timer");
       const outBox = document.getElementById("copy-output-box");
       const outEl = document.getElementById("copy-output");
 
@@ -549,7 +625,16 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
       }
 
       btn.disabled = true;
-      btn.textContent = "Gerando roteiro...";
+      btn.innerHTML = `${SPINNER_SVG}<span>Gerando roteiro...</span>`;
+      outBox.classList.add("hidden");
+      loadingBox.classList.remove("hidden");
+
+      let seconds = 0;
+      timerEl.textContent = "Elaborando ganchos, cenas e CTA • 0s";
+      const timerInterval = setInterval(() => {
+        seconds++;
+        timerEl.textContent = `Elaborando ganchos, cenas e CTA • ${seconds}s`;
+      }, 1000);
 
       const prompt = `Crie um conteúdo completo em Português do Brasil para marketing de afiliados sem rosto (faceless).
 Produto: ${product}
@@ -563,14 +648,18 @@ Estruture exatamente com:
 4. 6 HASHTAGS ESTRATÉGICAS`;
 
       try {
-        const text = await callGemini(prompt);
+        const text = await callGemini(prompt, (msg) => {
+          statusEl.textContent = msg;
+        });
         outEl.textContent = text;
         outBox.classList.remove("hidden");
       } catch (err) {
         alert(err.message);
       } finally {
+        clearInterval(timerInterval);
+        loadingBox.classList.add("hidden");
         btn.disabled = false;
-        btn.textContent = "Gerar Roteiro Completo";
+        btn.innerHTML = `<span>Gerar Roteiro Completo</span>`;
       }
     }
 

@@ -139,7 +139,7 @@
           <button onclick="toggleApiModal(false)" class="text-xs text-slate-400 hover:text-white cursor-pointer">Fechar ✕</button>
         </div>
         <p class="text-sm text-slate-400 mb-5">
-          Para que a busca de tendências e o gerador de roteiros funcionem usando o modelo <strong class="text-slate-200">Gemini 3.8 Flash</strong>, insira sua chave abaixo. Você pode obter uma chave gratuita no Google AI Studio.
+          Conectado com <strong class="text-slate-200">Streaming + Cascata de Modelos (Gemini 3.8 Flash / Lite)</strong> no plano gratuito. Insira sua chave do Google AI Studio abaixo.
         </p>
 
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
@@ -168,7 +168,7 @@
 
         <div class="p-4 rounded-xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-slate-300 leading-relaxed">
           <div class="font-semibold text-amber-300 mb-1">🔒 Sua API Key é mantida segura:</div>
-          A chave fica salva exclusivamente no seu navegador (<code class="text-indigo-300">localStorage</code>) e é enviada diretamente para os servidores oficiais do Google via requisições diretas HTTPS.
+          A chave fica salva exclusivamente no seu navegador (<code class="text-indigo-300">localStorage</code>) e é enviada diretamente para os servidores oficiais do Google via HTTPS.
         </div>
       </div>
     </section>
@@ -180,7 +180,7 @@
       <div id="view-radar" class="space-y-6">
         <div class="glass-card rounded-2xl p-6">
           <h2 class="text-lg font-bold text-white mb-1">🔥 Radar de Oportunidades Sem Rosto</h2>
-          <p class="text-sm text-slate-400 mb-5">Descubra produtos com alto apelo visual para vídeos curtos (TikTok, Reels, Shorts e Pinterest).</p>
+          <p class="text-sm text-slate-400 mb-5">Descubra produtos com alto apelo visual para vídeos curtos usando JSON Nativo e Fallback automático.</p>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -206,11 +206,11 @@
         <div id="radar-results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- ABA 2: GERADOR DE CONTEÚDO -->
+      <!-- ABA 2: GERADOR DE CONTEÚDO (STREAMING EM TEMPO REAL) -->
       <div id="view-content" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-6">
-          <h2 class="text-lg font-bold text-white mb-1">✨ Gerador de Roteiros & Copys Faceless</h2>
-          <p class="text-sm text-slate-400 mb-5">Transforme qualquer produto em roteiros prontos para gravar sem mostrar o rosto.</p>
+          <h2 class="text-lg font-bold text-white mb-1">✨ Gerador de Roteiros & Copys Faceless (Streaming)</h2>
+          <p class="text-sm text-slate-400 mb-5">Geração em tempo real palavra por palavra — sem travamentos.</p>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
@@ -233,29 +233,28 @@
           </div>
 
           <button onclick="generateCopy()" id="copy-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-70 disabled:cursor-not-allowed text-white text-sm font-semibold shadow transition inline-flex items-center gap-2 cursor-pointer">
-            <span>Gerar Roteiro Completo</span>
+            <span>Gerar Roteiro em Tempo Real</span>
           </button>
         </div>
 
-        <!-- LOADING DO GERADOR DE CONTEÚDO -->
-        <div id="copy-loading-box" class="hidden glass-card rounded-2xl p-6 border border-indigo-500/30">
-          <div class="flex items-center gap-4">
-            <div class="w-8 h-8 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
-            <div>
-              <p id="copy-loading-status" class="text-sm font-semibold text-white">Conectando ao Gemini 3.8 Flash...</p>
-              <p id="copy-loading-timer" class="text-xs text-slate-400 mt-0.5">Elaborando ganchos, cenas e CTA • 0s</p>
+        <!-- CAIXA DE SAÍDA COM STREAMING AO VIVO -->
+        <div id="copy-output-box" class="hidden glass-card rounded-2xl p-6 space-y-4 border border-indigo-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
+              <h3 class="font-bold text-white">📋 Roteiro Gerado</h3>
+              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Conectando...</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copy-cancel-btn" onclick="cancelActiveRequest()" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-800/70 hover:bg-red-900/60 text-xs text-red-200 cursor-pointer">
+                Parar
+              </button>
+              <button onclick="copyTextFrom('copy-output')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white cursor-pointer">
+                Copiar Roteiro
+              </button>
             </div>
           </div>
-        </div>
-
-        <div id="copy-output-box" class="hidden glass-card rounded-2xl p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white">📋 Roteiro Gerado</h3>
-            <button onclick="copyTextFrom('copy-output')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white cursor-pointer">
-              Copiar Roteiro
-            </button>
-          </div>
-          <pre id="copy-output" class="whitespace-pre-wrap text-sm text-slate-300 font-sans leading-relaxed bg-slate-950/70 p-4 rounded-xl border border-slate-800"></pre>
+          <pre id="copy-output" class="whitespace-pre-wrap text-sm text-slate-200 font-sans leading-relaxed bg-slate-950/80 p-4 rounded-xl border border-slate-800 min-h-[120px]"></pre>
         </div>
       </div>
 
@@ -395,7 +394,20 @@
 
   <script>
     const GEMINI_STORAGE_KEY = "cashminer_gemini_api_key";
+    // Cascata de modelos gratuitos em ordem de velocidade e disponibilidade
+    const MODEL_CASCADE = [
+      "gemini-3.8-flash-lite",
+      "gemini-3.8-flash"
+    ];
     const SPINNER_SVG = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+    let activeUserAbort = null;
+
+    function cancelActiveRequest() {
+      if (activeUserAbort) {
+        activeUserAbort.abort();
+        activeUserAbort = null;
+      }
+    }
 
     function getGeminiKey() {
       return localStorage.getItem(GEMINI_STORAGE_KEY) || "";
@@ -459,52 +471,187 @@
       });
     }
 
-    async function callGemini(promptText, onStatus) {
+    // 1. CHAMADA COM JSON NATIVO + FALLBACK DE MODELOS (PARA O RADAR)
+    async function callGeminiNativeJson(promptText, onStatus) {
       const apiKey = getGeminiKey();
       if (!apiKey) {
         toggleApiModal(true);
         throw new Error("Insira sua Chave da API Gemini primeiro.");
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const maxRetries = 3;
+      cancelActiveRequest();
+      activeUserAbort = new AbortController();
+      const userSignal = activeUserAbort.signal;
 
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      const modelsToTry = [...MODEL_CASCADE, "gemini-3.8-flash"];
+      const timeoutMs = 10000;
+      let lastError = "Não foi possível obter resposta dos servidores.";
+
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const model = modelsToTry[i];
+        if (userSignal.aborted) throw new Error("Operação cancelada por você.");
+
         if (onStatus) {
-          onStatus(
-            attempt === 1
-              ? "Consultando o Gemini 3.8 Flash em tempo real..."
-              : `Servidor do Google com alta demanda. Reconectando automaticamente (tentativa ${attempt}/${maxRetries})...`
-          );
+          onStatus(`Consultando ${model} em JSON Nativo (tentativa ${i + 1}/${modelsToTry.length})...`);
         }
 
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }]
-          })
-        });
+        const attemptController = new AbortController();
+        let timedOut = false;
+        const timeoutId = setTimeout(() => {
+          timedOut = true;
+          attemptController.abort();
+        }, timeoutMs);
 
-        if (res.ok) {
-          if (onStatus) onStatus("Formatando resposta...");
-          const data = await res.json();
-          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        }
+        const onUserAbort = () => attemptController.abort();
+        userSignal.addEventListener("abort", onUserAbort, { once: true });
 
-        const errData = await res.json().catch(() => ({}));
-        const msg = errData?.error?.message || "Erro ao consultar a API Gemini.";
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: attemptController.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.7
+              }
+            })
+          });
 
-        if ((res.status === 503 || res.status === 429) && attempt < maxRetries) {
-          const waitSec = attempt * 2;
-          if (onStatus) {
-            onStatus(`Fila momentânea no servidor. Nova tentativa em ${waitSec}s (${attempt}/${maxRetries})...`);
+          clearTimeout(timeoutId);
+          userSignal.removeEventListener("abort", onUserAbort);
+
+          if (res.ok) {
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+            return { items: JSON.parse(rawText), modelUsed: model };
           }
-          await new Promise((resolve) => setTimeout(resolve, waitSec * 1000));
-          continue;
-        }
 
-        throw new Error(msg);
+          const errData = await res.json().catch(() => ({}));
+          lastError = errData?.error?.message || `Erro HTTP ${res.status}`;
+
+          // Se 404 (modelo indisponível), 503 (sobrecarga) ou 429 (rate limit), pula para o próximo modelo
+          if ((res.status === 404 || res.status === 503 || res.status === 429) && i < modelsToTry.length - 1) {
+            if (onStatus) onStatus(`${model} ocupado. Alternando rota para próximo modelo...`);
+            await new Promise((r) => setTimeout(r, 800));
+            continue;
+          }
+
+          throw new Error(lastError);
+        } catch (err) {
+          clearTimeout(timeoutId);
+          userSignal.removeEventListener("abort", onUserAbort);
+
+          if (userSignal.aborted) throw new Error("Operação cancelada por você.");
+          if (timedOut && i < modelsToTry.length - 1) {
+            lastError = `Tempo limite de 10s atingido em ${model}.`;
+            continue;
+          }
+          if (i === modelsToTry.length - 1) throw new Error(lastError);
+        }
+      }
+    }
+
+    // 2. CHAMADA COM STREAMING SSE + FALLBACK DE MODELOS (PARA ROTEIROS)
+    async function callGeminiStream(promptText, onChunk, onStatus) {
+      const apiKey = getGeminiKey();
+      if (!apiKey) {
+        toggleApiModal(true);
+        throw new Error("Insira sua Chave da API Gemini primeiro.");
+      }
+
+      cancelActiveRequest();
+      activeUserAbort = new AbortController();
+      const userSignal = activeUserAbort.signal;
+
+      const modelsToTry = [...MODEL_CASCADE, "gemini-3.8-flash"];
+      const connectTimeoutMs = 10000;
+      let lastError = "Falha de conexão com o streaming.";
+
+      for (let i = 0; i < modelsToTry.length; i++) {
+        const model = modelsToTry[i];
+        if (userSignal.aborted) throw new Error("Operação cancelada por você.");
+
+        if (onStatus) onStatus(`Conectando stream (${model})...`);
+
+        const connectController = new AbortController();
+        let timedOut = false;
+        const connectTimer = setTimeout(() => {
+          timedOut = true;
+          connectController.abort();
+        }, connectTimeoutMs);
+
+        const onUserAbort = () => connectController.abort();
+        userSignal.addEventListener("abort", onUserAbort, { once: true });
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: connectController.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          });
+
+          clearTimeout(connectTimer);
+
+          if (!res.ok) {
+            userSignal.removeEventListener("abort", onUserAbort);
+            const errData = await res.json().catch(() => ({}));
+            lastError = errData?.error?.message || `Erro HTTP ${res.status}`;
+            if ((res.status === 404 || res.status === 503 || res.status === 429) && i < modelsToTry.length - 1) {
+              continue;
+            }
+            throw new Error(lastError);
+          }
+
+          if (onStatus) onStatus(`Recebendo ao vivo (${model})...`);
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const jsonStr = trimmed.slice(5).trim();
+              if (!jsonStr || jsonStr === "[DONE]") continue;
+
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const piece = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (piece) onChunk(piece);
+              } catch {
+                // Ignora fragmentos incompletos
+              }
+            }
+          }
+
+          userSignal.removeEventListener("abort", onUserAbort);
+          return model;
+        } catch (err) {
+          clearTimeout(connectTimer);
+          userSignal.removeEventListener("abort", onUserAbort);
+
+          if (userSignal.aborted) throw new Error("Operação cancelada por você.");
+          if (timedOut && i < modelsToTry.length - 1) {
+            lastError = `Timeout ao iniciar stream em ${model}.`;
+            continue;
+          }
+          if (i === modelsToTry.length - 1) throw new Error(lastError);
+        }
       }
     }
 
@@ -526,11 +673,16 @@
           <div class="flex items-center gap-3.5">
             <div class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
             <div>
-              <p id="radar-status-text" class="text-sm font-semibold text-white">Consultando o Gemini 3.8 Flash em tempo real...</p>
-              <p class="text-xs text-slate-400">Avaliando apelo visual, dor resolvida e potencial de viralização</p>
+              <p id="radar-status-text" class="text-sm font-semibold text-white">Consultando em JSON Nativo...</p>
+              <p class="text-xs text-slate-400">Fallback automático ativado (limite de 10s por rota)</p>
             </div>
           </div>
-          <span id="radar-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-indigo-300">0s</span>
+          <div class="flex items-center gap-2">
+            <span id="radar-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-indigo-300">0s</span>
+            <button onclick="cancelActiveRequest()" class="px-3 py-1 rounded-full bg-red-950/60 border border-red-800/70 hover:bg-red-900/60 text-xs text-red-200 cursor-pointer">
+              Cancelar
+            </button>
+          </div>
         </div>
         ${skeletons}
       `;
@@ -543,7 +695,7 @@
       const container = document.getElementById("radar-results");
 
       btn.disabled = true;
-      btn.innerHTML = `${SPINNER_SVG}<span>Processando...</span>`;
+      btn.innerHTML = `${SPINNER_SVG}<span>Minerando...</span>`;
       container.innerHTML = renderRadarLoading();
 
       let seconds = 0;
@@ -554,26 +706,22 @@
       }, 1000);
 
       const prompt = `Atue como um estrategista de marketing de afiliados faceless. Sugira 4 ideias específicas de produtos físicos ou digitais com alto potencial viral para vídeos curtos sem rosto no nicho "${niche}" para o mercado "${market}".
-Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
-[
-  {
-    "nome": "Nome do Produto",
-    "dor": "Problema específico que resolve em 1 frase",
-    "gancho": "Frase de abertura viral de 3 segundos para TikTok/Reels",
-    "ticket": "Faixa de preço estimada e potencial de comissão"
-  }
-]`;
+Retorne um array JSON com exatamente 4 objetos contendo as chaves: "nome", "dor", "gancho" e "ticket".`;
 
       try {
-        const raw = await callGemini(prompt, (statusMsg) => {
+        const { items, modelUsed } = await callGeminiNativeJson(prompt, (statusMsg) => {
           const statusEl = document.getElementById("radar-status-text");
           if (statusEl) statusEl.textContent = statusMsg;
         });
 
-        const cleaned = raw.replace(/```json|```/g, "").trim();
-        const items = JSON.parse(cleaned);
+        const headerBadge = `
+          <div class="col-span-full flex items-center justify-between text-xs text-slate-400 px-1">
+            <span>✅ ${items.length} oportunidades encontradas em ${seconds}s</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 font-mono text-[11px] text-indigo-300">Motor: ${modelUsed}</span>
+          </div>
+        `;
 
-        container.innerHTML = items.map((item) => `
+        container.innerHTML = headerBadge + items.map((item) => `
           <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -589,7 +737,7 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
               onclick='sendToCopyGenerator(${JSON.stringify(item.nome)}, ${JSON.stringify(item.dor)})'
               class="w-full py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-white transition cursor-pointer"
             >
-              Gerar Roteiro para este Produto →
+              Gerar Roteiro em Tempo Real →
             </button>
           </div>
         `).join("");
@@ -613,11 +761,11 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
       const format = document.getElementById("copy-format").value;
       const benefit = document.getElementById("copy-benefit").value.trim();
       const btn = document.getElementById("copy-btn");
-      const loadingBox = document.getElementById("copy-loading-box");
-      const statusEl = document.getElementById("copy-loading-status");
-      const timerEl = document.getElementById("copy-loading-timer");
       const outBox = document.getElementById("copy-output-box");
       const outEl = document.getElementById("copy-output");
+      const badge = document.getElementById("copy-stream-badge");
+      const spinner = document.getElementById("copy-stream-spinner");
+      const cancelBtn = document.getElementById("copy-cancel-btn");
 
       if (!product) {
         alert("Informe o nome do produto.");
@@ -625,16 +773,13 @@ Responda APENAS em JSON válido (sem markdown, sem crases) no formato:
       }
 
       btn.disabled = true;
-      btn.innerHTML = `${SPINNER_SVG}<span>Gerando roteiro...</span>`;
-      outBox.classList.add("hidden");
-      loadingBox.classList.remove("hidden");
-
-      let seconds = 0;
-      timerEl.textContent = "Elaborando ganchos, cenas e CTA • 0s";
-      const timerInterval = setInterval(() => {
-        seconds++;
-        timerEl.textContent = `Elaborando ganchos, cenas e CTA • ${seconds}s`;
-      }, 1000);
+      btn.innerHTML = `${SPINNER_SVG}<span>Transmitindo...</span>`;
+      outEl.textContent = "";
+      outBox.classList.remove("hidden");
+      spinner.classList.remove("hidden");
+      cancelBtn.classList.remove("hidden");
+      badge.textContent = "Iniciando stream...";
+      badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
 
       const prompt = `Crie um conteúdo completo em Português do Brasil para marketing de afiliados sem rosto (faceless).
 Produto: ${product}
@@ -648,18 +793,28 @@ Estruture exatamente com:
 4. 6 HASHTAGS ESTRATÉGICAS`;
 
       try {
-        const text = await callGemini(prompt, (msg) => {
-          statusEl.textContent = msg;
-        });
-        outEl.textContent = text;
-        outBox.classList.remove("hidden");
+        const modelUsed = await callGeminiStream(
+          prompt,
+          (chunk) => {
+            outEl.textContent += chunk;
+          },
+          (statusMsg) => {
+            badge.textContent = statusMsg;
+          }
+        );
+        badge.textContent = `Concluído (${modelUsed})`;
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
       } catch (err) {
-        alert(err.message);
+        badge.textContent = "Interrompido";
+        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30";
+        if (!outEl.textContent) {
+          outEl.textContent = `⚠️ ${err.message}`;
+        }
       } finally {
-        clearInterval(timerInterval);
-        loadingBox.classList.add("hidden");
+        spinner.classList.add("hidden");
+        cancelBtn.classList.add("hidden");
         btn.disabled = false;
-        btn.innerHTML = `<span>Gerar Roteiro Completo</span>`;
+        btn.innerHTML = `<span>Gerar Roteiro em Tempo Real</span>`;
       }
     }
 

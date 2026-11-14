@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar de Afiliados Sem Rosto & Gerador IA</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React e ReactDOM UMD -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel Standalone -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        // Mock Inicial de Produtos Quentes
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'prod-1',
+                name: 'Mini Ar Condicionado Umidificador Portátil USB',
+                category: 'Casa & Cozinha',
+                temperature: 'Quente', // Quente, Morno, Frio
+                tempScore: 96,
+                trigger: 'Onda de calor iminente + alta nas buscas no Google Trends (+420%)',
+                estCommission: '14% (~R$ 19,50/venda)',
+                price: 'R$ 139,90',
+                searchLevel: 'Muito Alta',
+                platform: 'Shopee / Amazon',
+                originalLink: 'https://shopee.com.br/product/mini-ar-portatil',
+                slug: 'ar-portatil-usb',
+                hooks: ['Chega de passar calor no home office!', 'Essa mini central de ar gelado salvou meu verão.', 'Custa menos que uma pizza e gela muito!']
+            },
+            {
+                id: 'prod-2',
+                name: 'Kit Mini Processador de Alimentos Recarregável',
+                category: 'Casa & Cozinha',
+                temperature: 'Quente',
+                tempScore: 91,
+                trigger: 'Viralizando no TikTok #achadinhosshopee (mais de 2M views)',
+                estCommission: '12% (~R$ 11,80/venda)',
+                price: 'R$ 59,90',
+                searchLevel: 'Alta',
+                platform: 'Shopee',
+                originalLink: 'https://shopee.com.br/product/mini-processador',
+                slug: 'mini-processador',
+                hooks: ['Pique alho e cebola em 3 segundos sem chorar!', 'O acessório de cozinha que todo mundo deveria ter.', 'Adeus cheiro de alho nas mãos!']
+            },
+            {
+                id: 'prod-3',
+                name: 'Massageador Cervical Elétrico EMS Pescoço',
+                category: 'Saúde & Bem-estar',
+                temperature: 'Quente',
+                tempScore: 88,
+                trigger: 'Aumento de buscas por alívio de dores nas costas pós-trabalho',
+                estCommission: '15% (~R$ 24,00/venda)',
+                price: 'R$ 89,90',
+                searchLevel: 'Alta',
+                platform: 'AliExpress / Shopee',
+                originalLink: 'https://aliexpress.com/item/massageador',
+                slug: 'massageador-pescoco',
+                hooks: ['Alivie a tensão das costas em 15 minutos em casa!', 'Parece uma massagem profissional de clínica.', 'Quem trabalha no computador precisa disso.']
+            },
+            {
+                id: 'prod-4',
+                name: 'Garrafa Térmica Inteligente com Sensor LED',
+                category: 'Fitness & Saúde',
+                temperature: 'Morno',
+                tempScore: 74,
+                trigger: 'Volta às aulas e rotina de treinos pré-verão',
+                estCommission: '10% (~R$ 8,90/venda)',
+                price: 'R$ 45,00',
+                searchLevel: 'Média',
+                platform: 'Amazon',
+                originalLink: 'https://amazon.com.br/dp/garrafa-led',
+                slug: 'garrafa-led',
+                hooks: ['Nunca mais tome água morna no treino!', 'Mostra a temperatura exata da sua bebida no topo.', 'Design futurista e super resistente.']
+            },
+            {
+                id: 'prod-5',
+                name: 'Luminária Projetor de Galáxia Astronauta',
+                category: 'Decoração & Tech',
+                temperature: 'Morno',
+                tempScore: 68,
+                trigger: 'Procura constante para presentes criativos e quartos gamer',
+                estCommission: '11% (~R$ 15,20/venda)',
+                price: 'R$ 119,00',
+                searchLevel: 'Média',
+                platform: 'Amazon / Shopee',
+                originalLink: 'https://amazon.com.br/dp/projetor-astronauta',
+                slug: 'projetor-astronauta',
+                hooks: ['Transforme seu quarto em um planeta do universo!', 'O presente perfeito pra quem ama astronomia e luzes.', 'Efeito relaxante incrível pra dormir.']
+            }
+        ];
+
+        // Componente Principal
+        function App() {
+            const [apiKey, setApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+            const [products, setProducts] = useState(INITIAL_PRODUCTS);
+            const [selectedProduct, setSelectedProduct] = useState(INITIAL_PRODUCTS[0]);
+            const [activeTab, setActiveTab] = useState('radar'); // 'radar', 'generator', 'redirects', 'settings'
+            const [genPlatform, setGenPlatform] = useState('pinterest'); // 'pinterest', 'tiktok', 'telegram'
+            
+            // Estado de Filtros
+            const [filterCategory, setFilterCategory] = useState('Todos');
+            const [filterTemp, setFilterTemp] = useState('Todos');
+            const [searchQuery, setSearchQuery] = useState('');
+
+            // Estado para IA / Modal
+            const [isAnalyzing, setIsAnalyzing] = useState(false);
+            const [showAddModal, setShowAddModal] = useState(false);
+            const [newProductQuery, setNewProductQuery] = useState('');
+            const [toast, setToast] = useState(null);
+
+            // Conteúdo Gerado para o produto selecionado
+            const [generatedContent, setGeneratedContent] = useState({
+                pinterest: null,
+                tiktok: null,
+                telegram: null
+            });
+
+            // Helper para gerar HTML de redirecionamento sem quebrar o parser HTML do navegador
+            const getRedirectHtml = (prod) => {
+                const link = prod?.originalLink || '';
+                const name = prod?.name || '';
+                return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Redirecionando para a oferta...</title>
+  <meta http-equiv="refresh" content="2;url=${link}">
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-white flex flex-col items-center justify-center min-h-screen p-4 text-center">
+  <div class="max-w-md w-full bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
+    <div class="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full mx-auto"></div>
+    <h2 class="font-bold text-lg">Você está sendo redirecionado...</h2>
+    <p class="text-xs text-slate-400">Buscando o menor preço e cupom ativo para ${name}</p>
+    <!-- Espaço para Anúncio Google AdSense / Banner -->
+    <div class="w-full h-32 bg-slate-950 rounded-xl border border-dashed border-slate-800 flex items-center justify-center text-slate-600 text-xs">
+      [ Banner de Anúncio Monetizado - AdSense / PropellerAds ]
+    </div>
+    <a href="${link}" class="inline-block text-xs text-indigo-400 underline">Clique aqui se não for redirecionado em 3 segundos</a>
+  </div>
+</body>
+</html>`;
+            };
+
+            // Salvar API Key
+            const saveApiKey = (key) => {
+                setApiKey(key);
+                localStorage.setItem('gemini_api_key', key);
+                showToast('Chave API salva com sucesso!', 'success');
+            };
+
+            // Notificação Toast
+            const showToast = (message, type = 'info') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3500);
+            };
+
+            // Copiar texto para Clipboard
+            const copyToClipboard = (text) => {
+                try {
+                    const el = document.createElement('textarea');
+                    el.value = text;
+                    document.body.appendChild(el);
+                    el.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(el);
+                    showToast('Copiado para a área de transferência!', 'success');
+                } catch (e) {
+                    showToast('Erro ao copiar texto.', 'error');
+                }
+            };
+
+            // Filtragem de Produtos
+            const filteredProducts = useMemo(() => {
+                return products.filter(p => {
+                    const matchCategory = filterCategory === 'Todos' || p.category === filterCategory;
+                    const matchTemp = filterTemp === 'Todos' || p.temperature === filterTemp;
+                    const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                        p.trigger.toLowerCase().includes(searchQuery.toLowerCase());
+                    return matchCategory && matchTemp && matchSearch;
+                });
+            }, [products, filterCategory, filterTemp, searchQuery]);
+
+            // Chamada à API Gemini 3.6 Flash
+            const callGemini = async (prompt, systemInstruction = "") => {
+                const keyToUse = apiKey.trim();
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${keyToUse}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ "google_search": {} }]
+                };
+
+                if (systemInstruction) {
+                    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+                }
+
+                let delay = 1000;
+                for (let i = 0; i < 3; i++) {
+                    try {
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (res.status === 429) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                            continue;
+                        }
+
+                        if (!res.ok) {
+                            const errData = await res.json();
+                            throw new Error(errData.error?.message || `Erro na API (${res.status})`);
+                        }
+
+                        const data = await res.json();
+                        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!text) throw new Error("A API não retornou texto válido.");
+                        return text;
+                    } catch (e) {
+                        if (i === 2) throw e;
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+            };
+
+            // Função para Analisar Novo Produto com Gemini
+            const handleAnalyzeNewProduct = async () => {
+                if (!newProductQuery.trim()) return;
+                setIsAnalyzing(true);
+
+                const sysPrompt = `Você é um especialista em Marketing de Afiliados Sem Rosto (Faceless Affiliate Marketing) e analista de e-commerce e tendências. Suas respostas devem ser sempre em JSON válido formatado exatamente conforme o esquema solicitado.`;
+                const prompt = `Analise a tendência de mercado para o produto ou nicho: "${newProductQuery}".
+Identifique se este produto está com alta demanda atual (Quente), demanda média/sazonal (Morno) ou baixa (Frio). 
+
+Retorne APENAS um JSON com o seguinte formato exato:
+{
+  "name": "Nome Comercial Atraente do Produto",
+  "category": "Casa & Cozinha|Saúde & Bem-estar|Fitness & Saúde|Decoração & Tech|Moda & Beleza",
+  "temperature": "Quente|Morno|Frio",
+  "tempScore": 85,
+  "trigger": "Motivo resumido do porquê está vendendo (ex: notícia recente, clima, vídeo viral no TikTok)",
+  "estCommission": "12% (~R$ 15,00/venda)",
+  "price": "R$ 99,90",
+  "searchLevel": "Muito Alta|Alta|Média|Baixa",
+  "platform": "Shopee / Amazon / AliExpress",
+  "slug": "slug-simplificado-para-link",
+  "hooks": [
+    "Gancho atraente 1 para vídeo curto",
+    "Gancho atraente 2 focando na dor do cliente",
+    "Gancho atraente 3 com curiosidade"
+  ]
+}`;
+
+                try {
+                    const rawJson = await callGemini(prompt, sysPrompt);
+                    // Limpar markdown de bloco de código json
+                    const cleanJsonStr = rawJson.replace(/```json/g, '').replace(/```/g, '').trim();
+                    const parsedData = JSON.parse(cleanJsonStr);
+
+                    const newProd = {
+                        id: `prod-${Date.now()}`,
+                        ...parsedData,
+                        originalLink: `https://shopee.com.br/search?keyword=${encodeURIComponent(parsedData.name)}`
+                    };
+
+                    setProducts(prev => [newProd, ...prev]);
+                    setSelectedProduct(newProd);
+                    setShowAddModal(false);
+                    setNewProductQuery('');
+                    showToast('Novo produto analisado e adicionado ao Radar!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast(`Erro ao analisar produto: ${err.message}`, 'error');
+                } finally {
+                    setIsAnalyzing(false);
+                }
+            };
+
+            // Função para Gerar Copys de Redes Sociais via Gemini
+            const handleGenerateSocialContent = async (product = selectedProduct) => {
+                setIsAnalyzing(true);
+                const sysPrompt = "Você é um Copywriter de Elite para Vendas de Afiliados Sem Rosto (Faceless Social Media Sales). Crie textos persuasivos, com alto poder de retenção e conversão.";
+
+                const prompt = `Gere estratégias completas de conteúdo sem rosto para o produto: "${product.name}".
+Preço médio: ${product.price}. Gatilho atual: ${product.trigger}.
+
+Forneça os resultados em JSON com 3 chaves:
+{
+  "pinterest": {
+    "title": "Título chamativo otimizado para busca no Pinterest com palavras-chave",
+    "description": "Descrição envolvente com call to action para clicar no link da bio",
+    "board": "Nome da pasta ideal no Pinterest",
+    "hashtags": "#Achadinhos #Ofertas #Shopee #Dicas",
+    "pinIdeas": "Descrição visual de como deve ser a imagem/vídeo do Pin sem mostrar o rosto"
+  },
+  "tiktok": {
+    "title": "Título do Roteiro",
+    "hookSec": "0-3s: Texto/Ação de impacto visual e voz para prender atenção imediata",
+    "bodySec": "3-10s: Demonstração do produto resolvendo o problema principal sem mostrar o rosto",
+    "ctaSec": "10-15s: Chamada para ação clara (Link no perfil / comentários)",
+    "audioSuggestion": "Tipo de áudio em alta (ex: Som rápido animado / Voz sintetizada calma)",
+    "caption": "Legenda curta com hashtags para o TikTok/Reels"
+  },
+  "telegram": {
+    "formattedMessage": "Texto formatado com emojis para Telegram/WhatsApp com preço, desconto chamativo e link curto"
+  }
+}`;
+
+                try {
+                    const rawText = await callGemini(prompt, sysPrompt);
+                    const cleanStr = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+                    const parsed = JSON.parse(cleanStr);
+                    setGeneratedContent(parsed);
+                    showToast('Conteúdo para Redes Sociais gerado com sucesso!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast(`Falha ao gerar copys: ${err.message}`, 'error');
+                } finally {
+                    setIsAnalyzing(false);
+                }
+            };
+
+            // Atualizar produto selecionado ao trocar de aba de conteúdo
+            const selectProductForContent = (prod) => {
+                setSelectedProduct(prod);
+                setGeneratedContent({ pinterest: null, tiktok: null, telegram: null });
+                setActiveTab('generator');
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+                    {/* Toast Notification */}
+                    {toast && (
+                        <div className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center space-x-3 transition-all transform translate-y-0 ${
+                            toast.type === 'success' ? 'bg-emerald-600 text-white' : 
+                            toast.type === 'error' ? 'bg-rose-600 text-white' : 'bg-indigo-600 text-white'
+                        }`}>
+                            <span>{toast.message}</span>
+                        </div>
+                    )}
+
+                    {/* TOP NAVBAR */}
+                    <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                                    <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h1 className="font-bold text-lg leading-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                                        Faceless Affiliate Radar
+                                    </h1>
+                                    <p className="text-xs text-slate-400">Inteligência de Vendas Sem Rosto & Copys IA</p>
+                                </div>
+                            </div>
+
+                            {/* Navegação Principal */}
+                            <nav className="hidden md:flex items-center space-x-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800/80">
+                                <button
+                                    onClick={() => setActiveTab('radar')}
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                        activeTab === 'radar' 
+                                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' 
+                                            : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                                    }`}
+                                >
+                                    🔥 Radar de Produtos
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('generator')}
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                        activeTab === 'generator' 
+                                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' 
+                                            : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                                    }`}
+                                >
+                                    ✨ Gerador de Conteúdo
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('redirects')}
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                        activeTab === 'redirects' 
+                                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' 
+                                            : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                                    }`}
+                                >
+                                    🔗 Encurtador & Ads
+                                </button>
+                            </nav>
+
+                            {/* Status da API Key */}
+                            <div className="flex items-center space-x-3">
+                                <button
+                                    onClick={() => setActiveTab('settings')}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-2 border transition-all ${
+                                        apiKey 
+                                            ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400' 
+                                            : 'bg-amber-950/40 border-amber-500/40 text-amber-400 animate-pulse'
+                                    }`}
+                                >
+                                    <span className={`w-2 h-2 rounded-full ${apiKey ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
+                                    <span>{apiKey ? 'API Gemini Conectada' : 'Inserir Key Gemini'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Mobile Navigation Bar */}
+                        <div className="md:hidden flex border-t border-slate-800 bg-slate-950 px-2 py-1.5 justify-around text-xs">
+                            <button 
+                                onClick={() => setActiveTab('radar')}
+                                className={`p-2 rounded-lg font-medium ${activeTab === 'radar' ? 'text-indigo-400 bg-slate-900' : 'text-slate-400'}`}
+                            >
+                                🔥 Radar
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('generator')}
+                                className={`p-2 rounded-lg font-medium ${activeTab === 'generator' ? 'text-indigo-400 bg-slate-900' : 'text-slate-400'}`}
+                            >
+                                ✨ Conteúdo
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('redirects')}
+                                className={`p-2 rounded-lg font-medium ${activeTab === 'redirects' ? 'text-indigo-400 bg-slate-900' : 'text-slate-400'}`}
+                            >
+                                🔗 Links
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('settings')}
+                                className={`p-2 rounded-lg font-medium ${activeTab === 'settings' ? 'text-indigo-400 bg-slate-900' : 'text-slate-400'}`}
+                            >
+                                ⚙️ Configs
+                            </button>
+                        </div>
+                    </header>
+
+                    {/* MAIN CONTENT CONTAINER */}
+                    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+                        {/* ----------------- ABA 1: RADAR DE PRODUTOS ----------------- */}
+                        {activeTab === 'radar' && (
+                            <div className="space-y-6">
+
+                                {/* Top KPI Cards */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div className="bg-slate-900/70 border border-slate-800 p-5 rounded-2xl relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full filter blur-xl"></div>
+                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produtos Monitorados</p>
+                                        <h3 className="text-3xl font-bold mt-1 text-white">{products.length}</h3>
+                                        <p className="text-xs text-rose-400 mt-2 flex items-center">
+                                            🔥 {products.filter(p=>p.temperature==='Quente').length} produtos com temperatura alta
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-slate-900/70 border border-slate-800 p-5 rounded-2xl relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full filter blur-xl"></div>
+                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Comissão Média Estimada</p>
+                                        <h3 className="text-3xl font-bold mt-1 text-emerald-400">12.5%</h3>
+                                        <p className="text-xs text-slate-400 mt-2">Retorno estimado por conversão</p>
+                                    </div>
+
+                                    <div className="bg-slate-900/70 border border-slate-800 p-5 rounded-2xl relative overflow-hidden">
+                                        <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/10 rounded-full filter blur-xl"></div>
+                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Potencial de Venda (Meta)</p>
+                                        <h3 className="text-3xl font-bold mt-1 text-indigo-300">€ 100/mês</h3>
+                                        <p className="text-xs text-indigo-400 mt-2">~ 4 a 6 vendas diárias em escala</p>
+                                    </div>
+
+                                    <div className="bg-slate-900/70 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Descobridor de Tendências</p>
+                                            <p className="text-xs text-slate-300 mt-1">Analise qualquer nicho ou item com Gemini 3.6</p>
+                                        </div>
+                                        <button
+                                            onClick={() => setShowAddModal(true)}
+                                            className="w-full mt-3 py-2.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center space-x-2"
+                                        >
+                                            <span>⚡ Analisar Novo Produto</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Filtros e Busca */}
+                                <div className="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center justify-between">
+                                    <div className="relative w-full md:w-96">
+                                        <input
+                                            type="text"
+                                            placeholder="Buscar produtos ou gatilhos..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+                                        {/* Filtro Temperatura */}
+                                        <div className="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                                            {['Todos', 'Quente', 'Morno'].map(temp => (
+                                                <button
+                                                    key={temp}
+                                                    onClick={() => setFilterTemp(temp)}
+                                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                                                        filterTemp === temp ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+                                                    }`}
+                                                >
+                                                    {temp === 'Quente' ? '🔥 Quente' : temp === 'Morno' ? '⛅ Morno' : 'Todos'}
+                                                </button>
+                                            ))}
+                                        </div>
+
+                                        {/* Filtro Categoria */}
+                                        <select
+                                            value={filterCategory}
+                                            onChange={(e) => setFilterCategory(e.target.value)}
+                                            className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+                                        >
+                                            <option value="Todos">Todas as Categorias</option>
+                                            <option value="Casa & Cozinha">Casa & Cozinha</option>
+                                            <option value="Saúde & Bem-estar">Saúde & Bem-estar</option>
+                                            <option value="Fitness & Saúde">Fitness & Saúde</option>
+                                            <option value="Decoração & Tech">Decoração & Tech</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Lista de Cards de Produtos */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredProducts.map(product => (
+                                        <div 
+                                            key={product.id}
+                                            className="bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-6 transition-all duration-200 flex flex-col justify-between hover:shadow-xl hover:shadow-indigo-500/5 group"
+                                        >
+                                            <div>
+                                                {/* Header do Card */}
+                                                <div className="flex items-start justify-between gap-3 mb-3">
+                                                    <span className={`px-2.5 py-1 rounded-full text-xs font-extrabold flex items-center space-x-1 ${
+                                                        product.temperature === 'Quente'
+                                                            ? 'bg-rose-950/80 text-rose-400 border border-rose-800/60'
+                                                            : 'bg-amber-950/80 text-amber-400 border border-amber-800/60'
+                                                    }`}>
+                                                        <span>{product.temperature === 'Quente' ? '🔥 QUENTE' : '⛅ MORNO'}</span>
+                                                        <span className="text-[10px] opacity-80">({product.tempScore}/100)</span>
+                                                    </span>
+                                                    <span className="text-xs font-medium text-slate-400 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+                                                        {product.category}
+                                                    </span>
+                                                </div>
+
+                                                <h3 className="font-bold text-slate-100 group-hover:text-indigo-300 transition-colors line-clamp-2">
+                                                    {product.name}
+                                                </h3>
+
+                                                {/* Motivo do Gatilho */}
+                                                <div className="mt-4 p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs">
+                                                    <p className="text-slate-400 font-semibold mb-1 flex items-center space-x-1">
+                                                        <span>🎯 Gatilho do Momento:</span>
+                                                    </p>
+                                                    <p className="text-slate-300 italic">"{product.trigger}"</p>
+                                                </div>
+
+                                                {/* Métricas do Produto */}
+                                                <div className="grid grid-cols-2 gap-2 mt-4 text-xs">
+                                                    <div className="bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/50">
+                                                        <p className="text-slate-400">Preço Médio</p>
+                                                        <p className="font-semibold text-slate-200 mt-0.5">{product.price}</p>
+                                                    </div>
+                                                    <div className="bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/50">
+                                                        <p className="text-slate-400">Comissão Est.</p>
+                                                        <p className="font-semibold text-emerald-400 mt-0.5">{product.estCommission}</p>
+                                                    </div>
+                                                </div>
+
+                                                {/* Exemplo de Gancho */}
+                                                {product.hooks && product.hooks.length > 0 && (
+                                                    <div className="mt-4">
+                                                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Ideia de Hook Visual:</p>
+                                                        <p className="text-xs text-indigo-300 bg-indigo-950/30 p-2 rounded-lg border border-indigo-900/40">
+                                                            "{product.hooks[0]}"
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Ações do Card */}
+                                            <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                                                <a
+                                                    href={product.originalLink}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="px-3 py-2 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-xl border border-slate-800 transition-colors flex items-center space-x-1"
+                                                >
+                                                    <span>Ver no Marketplace</span>
+                                                </a>
+
+                                                <button
+                                                    onClick={() => selectProductForContent(product)}
+                                                    className="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center space-x-1"
+                                                >
+                                                    <span>✨ Criar Conteúdo</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+
+                        {/* ----------------- ABA 2: GERADOR DE CONTEÚDO ----------------- */}
+                        {activeTab === 'generator' && (
+                            <div className="space-y-6">
+
+                                {/* Top Select Product Box */}
+                                <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                                    <div>
+                                        <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Produto Selecionado</span>
+                                        <h2 className="text-xl font-bold text-white mt-1">{selectedProduct.name}</h2>
+                                        <p className="text-xs text-slate-400 mt-0.5">
+                                            Preço: <span className="text-slate-200">{selectedProduct.price}</span> | Comissão: <span className="text-emerald-400">{selectedProduct.estCommission}</span>
+                                        </p>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                                        <select
+                                            value={selectedProduct.id}
+                                            onChange={(e) => {
+                                                const found = products.find(p => p.id === e.target.value);
+                                                if (found) setSelectedProduct(found);
+                                            }}
+                                            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                                        >
+                                            {products.map(p => (
+                                                <option key={p.id} value={p.id}>{p.name}</option>
+                                            ))}
+                                        </select>
+
+                                        <button
+                                            onClick={() => handleGenerateSocialContent(selectedProduct)}
+                                            disabled={isAnalyzing}
+                                            className="py-2.5 px-5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex items-center space-x-2 disabled:opacity-50"
+                                        >
+                                            {isAnalyzing ? (
+                                                <span>⏳ Gerando com Gemini...</span>
+                                            ) : (
+                                                <span>⚡ Gerar Copys com IA Gemini</span>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Rede Social Sub-tabs */}
+                                <div className="flex items-center space-x-2 border-b border-slate-800 pb-2">
+                                    <button
+                                        onClick={() => setGenPlatform('pinterest')}
+                                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                                            genPlatform === 'pinterest' 
+                                                ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/20' 
+                                                : 'bg-slate-900 text-slate-400 hover:text-white'
+                                        }`}
+                                    >
+                                        <span>📌 Pinterest Pin (SEO)</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setGenPlatform('tiktok')}
+                                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                                            genPlatform === 'tiktok' 
+                                                ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-600/20' 
+                                                : 'bg-slate-900 text-slate-400 hover:text-white'
+                                        }`}
+                                    >
+                                        <span>🎵 Roteiro TikTok / Reels (15s)</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setGenPlatform('telegram')}
+                                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 ${
+                                            genPlatform === 'telegram' 
+                                                ? 'bg-sky-600 text-white shadow-lg shadow-sky-600/20' 
+                                                : 'bg-slate-900 text-slate-400 hover:text-white'
+                                        }`}
+                                    >
+                                        <span>✈️ Telegram / Oferta Rápida</span>
+                                    </button>
+                                </div>
+
+                                {/* ABA PINTEREST */}
+                                {genPlatform === 'pinterest' && (
+                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                                            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                                                <h3 className="font-bold text-slate-100 flex items-center space-x-2">
+                                                    <span>📌 Estrutura de Pin para o Pinterest</span>
+                                                </h3>
+                                                <span className="text-xs text-rose-400 font-semibold bg-rose-950/50 px-3 py-1 rounded-full border border-rose-900/50">
+                                                    Alta Conversão Sem Rosto
+                                                </span>
+                                            </div>
+
+                                            {/* Título do Pin */}
+                                            <div>
+                                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                                    Título do Pin (SEO Otimizado)
+                                                </label>
+                                                <div className="bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+                                                    <span className="text-sm font-medium text-slate-200">
+                                                        {generatedContent.pinterest?.title || `${selectedProduct.name} - Vale a pena comprar? Resenha sincera`}
+                                                    </span>
+                                                    <button 
+                                                        onClick={() => copyToClipboard(generatedContent.pinterest?.title || `${selectedProduct.name} - Vale a pena comprar?`)}
+                                                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-medium rounded-lg text-slate-300"
+                                                    >
+                                                        Copiar
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* Descrição */}
+                                            <div>
+                                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                                    Descrição Otimizada do Pin
+                                                </label>
+                                                <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3">
+                                                    <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                                                        {generatedContent.pinterest?.description || 
+                                                        `Procurando por ${selectedProduct.name}? Descubra por que este item virou o queridinho do momento! Ideal para quem busca praticidade no dia a dia. Clique no link do Pin e confira a oferta exclusiva com frete grátis na Shopee/Amazon!`}
+                                                    </p>
+                                                    <div className="pt-2 border-t border-slate-900 flex justify-end">
+                                                        <button 
+                                                            onClick={() => copyToClipboard(generatedContent.pinterest?.description || `Procurando por ${selectedProduct.name}...`)}
+                                                            className="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 text-xs font-semibold rounded-lg border border-rose-500/30"
+                                                        >
+                                                            Copiar Descrição
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Hashtags */}
+                                            <div>
+                                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                                    Hashtags Estratégicas
+                                                </label>
+                                                <div className="bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+                                                    <span className="text-xs text-indigo-400 font-mono">
+                                                        {generatedContent.pinterest?.hashtags || '#achadinhos #ofertas #desconto #shopee #compras #dicas'}
+                                                    </span>
+                                                    <button 
+                                                        onClick={() => copyToClipboard(generatedContent.pinterest?.hashtags || '#achadinhos #ofertas #desconto')}
+                                                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs font-medium rounded-lg text-slate-300"
+                                                    >
+                                                        Copiar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Painel Lateral: Ideia de Arte Visual */}
+                                        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
+                                            <h4 className="font-bold text-sm text-slate-200 uppercase tracking-wider">🖼️ Ideia de Arte Visual para o Pin</h4>
+                                            <p className="text-xs text-slate-400">
+                                                Como montar este Pin sem mostrar o rosto no Canva:
+                                            </p>
+                                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 text-xs text-slate-300 space-y-3">
+                                                <p>• <strong>Formato:</strong> 1000 x 1500 px (Vertical 2:3)</p>
+                                                <p>• <strong>Visual:</strong> {generatedContent.pinterest?.pinIdeas || 'Vídeo curto (5s) mostrando o produto em ação com close na funcionalidade principal, ou foto de alta qualidade com fundo limpo.'}</p>
+                                                <p>• <strong>Texto de Capa:</strong> "NÃO COMPRE antes de ver isso! 😱"</p>
+                                                <p>• <strong>Pasta Recomendada:</strong> {generatedContent.pinterest?.board || 'Achadinhos Incríveis de Cozinha/Casa'}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* ABA TIKTOK / REELS */}
+                                {genPlatform === 'tiktok' && (
+                                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-6">
+                                        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                                            <div>
+                                                <h3 className="font-bold text-slate-100">🎵 Roteiro Sequencial de 15 Segundos (TikTok / Reels / Shorts)</h3>
+                                                <p className="text-xs text-slate-400">Gravação simples usando mãos, produto e narração sintética por IA</p>
+                                            </div>
+                                            <button
+                                                onClick={() => copyToClipboard(`HOOOK (0-3s): ${generatedContent.tiktok?.hookSec}\nCORPO (3-10s): ${generatedContent.tiktok?.bodySec}\nCTA (10-15s): ${generatedContent.tiktok?.ctaSec}`)}
+                                                className="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-400 text-xs font-semibold rounded-lg border border-cyan-500/30"
+                                            >
+                                                Copiar Roteiro Completo
+                                            </button>
+                                        </div>
+
+                                        {/* Timeline de 15s */}
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            {/* Bloco 0-3s Hook */}
+                                            <div className="bg-slate-950 border border-cyan-900/40 p-4 rounded-xl relative">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <span className="text-xs font-bold text-cyan-400 uppercase">0s - 3s (Gancho)</span>
+                                                    <span className="text-[10px] bg-cyan-950 px-2 py-0.5 rounded text-cyan-300 border border-cyan-800">Retenção</span>
+                                                </div>
+                                                <p className="text-xs text-slate-300">
+                                                    {generatedContent.tiktok?.hookSec || `Visual: Mão ligando o ${selectedProduct.name} com efeito sonoro chocante. Voz: "Eu duvido que você já viu algo tão útil quanto isso!"`}
+                                                </p>
+                                            </div>
+
+                                            {/* Bloco 3-10s Demonstração */}
+                                            <div className="bg-slate-950 border border-indigo-900/40 p-4 rounded-xl relative">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <span className="text-xs font-bold text-indigo-400 uppercase">3s - 10s (Solução)</span>
+                                                    <span className="text-[10px] bg-indigo-950 px-2 py-0.5 rounded text-indigo-300 border border-indigo-800">Demonstração</span>
+                                                </div>
+                                                <p className="text-xs text-slate-300">
+                                                    {generatedContent.tiktok?.bodySec || `Visual: Corte rápido mostrando o problema resolvido em segundos. Voz: "Ele resolve o maior problema de quem trabalha em casa por menos de R$ 100!"`}
+                                                </p>
+                                            </div>
+
+                                            {/* Bloco 10-15s CTA */}
+                                            <div className="bg-slate-950 border border-emerald-900/40 p-4 rounded-xl relative">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <span className="text-xs font-bold text-emerald-400 uppercase">10s - 15s (Chamada)</span>
+                                                    <span className="text-[10px] bg-emerald-950 px-2 py-0.5 rounded text-emerald-300 border border-emerald-800">Conversão</span>
+                                                </div>
+                                                <p className="text-xs text-slate-300">
+                                                    {generatedContent.tiktok?.ctaSec || `Visual: Mostre a embalagem ou caixa do produto. Voz: "O link direto com desconto tá no meu perfil do TikTok, corre antes que acabe!"`}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Legendas e Áudio */}
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                                <label className="text-[11px] font-semibold text-slate-400 uppercase block mb-1">
+                                                    Sugestão de Áudio / Sonoplastia
+                                                </label>
+                                                <p className="text-xs text-slate-300">
+                                                    {generatedContent.tiktok?.audioSuggestion || 'Usar voz sintetizada feminina rápida (ex: ElevenLabs ou voz do CapCut) + Beat Lo-Fi agitado de fundo.'}
+                                                </p>
+                                            </div>
+                                            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                                <label className="text-[11px] font-semibold text-slate-400 uppercase block mb-1">
+                                                    Legenda do Vídeo (Copy Curta)
+                                                </label>
+                                                <p className="text-xs text-slate-300">
+                                                    {generatedContent.tiktok?.caption || `Achadinho imperdível para o seu dia a dia! 😱 Link no perfil! #achadinhos #shopee #dicas`}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* ABA TELEGRAM */}
+                                {genPlatform === 'telegram' && (
+                                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
+                                        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                                            <h3 className="font-bold text-slate-100">✈️ Mensagem Pronta para Canal de Ofertas (Telegram / WhatsApp)</h3>
+                                            <button 
+                                                onClick={() => copyToClipboard(
+                                                    generatedContent.telegram?.formattedMessage || 
+                                                    `🔥 *OFERTA IMPERDÍVEL!*\n\n👉 *${selectedProduct.name}*\n\nPor apenas: *${selectedProduct.price}*\n\n✅ Frete Rápido\n✅ Mais Vendido\n\n🛒 *Compre Aqui:* seusite.com/go/${selectedProduct.slug}`
+                                                )}
+                                                className="px-3 py-1.5 bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 text-xs font-semibold rounded-lg border border-sky-500/30"
+                                            >
+                                                Copiar Mensagem Formatada
+                                            </button>
+                                        </div>
+
+                                        <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 font-mono text-sm text-slate-200 whitespace-pre-line leading-relaxed max-w-xl mx-auto shadow-inner">
+                                            {generatedContent.telegram?.formattedMessage || 
+                                            `🚨 *ACHADINHO DO DIA!* 🚨\n\n${selectedProduct.name}\n\nDe ~R$ 199,90~ por apenas *${selectedProduct.price}*! ⚡\n\n📌 *Por que vale a pena?*\n• ${selectedProduct.trigger}\n• Excelente avaliação dos compradores\n\n👇 *GARANTA O SEU NO LINK:* 👇\nhttps://seusite.com/go/${selectedProduct.slug}`}
+                                        </div>
+                                    </div>
+                                )}
+
+                            </div>
+                        )}
+
+
+                        {/* ----------------- ABA 3: ENCURTADOR & REDIRECIONADOR ----------------- */}
+                        {activeTab === 'redirects' && (
+                            <div className="space-y-6">
+
+                                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-6">
+                                    <div>
+                                        <h2 className="text-xl font-bold text-white">🔗 Gerador de Links Limpos de Redirecionamento</h2>
+                                        <p className="text-xs text-slate-400 mt-1">
+                                            Transforme links feios de afiliados (com parâmetros longos) em links amigáveis do seu próprio domínio. 
+                                            Adicionalmente, gere o arquivo HTML de transição para exibir anúncios e monetizar antes de redirecionar!
+                                        </p>
+                                    </div>
+
+                                    {/* Formulário de Criação de Link */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950 p-5 rounded-xl border border-slate-800">
+                                        <div>
+                                            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                                Link Original de Afiliado (Amazon / Shopee / Ali)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                defaultValue={selectedProduct.originalLink}
+                                                placeholder="https://shopee.com.br/product/..."
+                                                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                                Slug do Produto (Seu Link Limpo)
+                                            </label>
+                                            <div className="flex items-center">
+                                                <span className="bg-slate-900 border border-r-0 border-slate-800 rounded-l-xl px-3 py-2.5 text-xs text-slate-500 font-mono">
+                                                    seusite.com/go/
+                                                </span>
+                                                <input
+                                                    type="text"
+                                                    defaultValue={selectedProduct.slug}
+                                                    placeholder="nome-do-produto"
+                                                    className="w-full bg-slate-900 border border-slate-800 rounded-r-xl px-3 py-2.5 text-xs text-indigo-300 font-mono focus:outline-none focus:border-indigo-500"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Preview do Link Final */}
+                                    <div className="bg-slate-950 p-4 rounded-xl border border-indigo-900/40 flex items-center justify-between">
+                                        <div>
+                                            <p className="text-[11px] font-semibold text-indigo-400 uppercase">Link de Divulgação Pronto:</p>
+                                            <p className="text-sm font-mono text-white mt-0.5">
+                                                https://seusite.com/go/{selectedProduct.slug}
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => copyToClipboard(`https://seusite.com/go/${selectedProduct.slug}`)}
+                                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-md transition-all"
+                                        >
+                                            Copiar Link Limpo
+                                        </button>
+                                    </div>
+
+                                    {/* Gerador de HTML de Transição com Monetização por Anúncios */}
+                                    <div className="space-y-3 pt-4 border-t border-slate-800">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <h3 className="font-bold text-sm text-slate-200">📄 Script HTML de Redirecionamento com Ads (Sua Página de Transição)</h3>
+                                                <p className="text-xs text-slate-400">Salve este código como <code>index.html</code> dentro da pasta <code>/go/{selectedProduct.slug}/</code> do seu servidor.</p>
+                                            </div>
+                                            <button
+                                                onClick={() => copyToClipboard(getRedirectHtml(selectedProduct))}
+                                                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg"
+                                            >
+                                                Copiar Código HTML
+                                            </button>
+                                        </div>
+
+                                        <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 text-[11px] font-mono text-slate-400 overflow-x-auto max-h-60">
+{getRedirectHtml(selectedProduct)}
+                                        </pre>
+                                    </div>
+                                </div>
+
+                            </div>
+                        )}
+
+
+                        {/* ----------------- ABA 4: CONFIGURAÇÕES ----------------- */}
+                        {activeTab === 'settings' && (
+                            <div className="max-w-2xl mx-auto space-y-6">
+                                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                                    <h2 className="text-xl font-bold text-white flex items-center space-x-2">
+                                        <span>⚙️ Configurações da API Gemini</span>
+                                    </h2>
+                                    <p className="text-xs text-slate-400 leading-relaxed">
+                                        Para que a busca de tendências em tempo real e o gerador de roteiros funcionem usando o modelo 
+                                        <strong> Gemini 3.6 Flash</strong>, insira sua chave da API abaixo. 
+                                        Você pode obter uma chave gratuita no site do Google AI Studio.
+                                    </p>
+
+                                    <div>
+                                        <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                                            Chave da API Gemini (Google AI Studio)
+                                        </label>
+                                        <input
+                                            type="password"
+                                            value={apiKey}
+                                            onChange={(e) => saveApiKey(e.target.value)}
+                                            placeholder="AIzaSy..."
+                                            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 font-mono"
+                                        />
+                                    </div>
+
+                                    <div className="p-4 bg-indigo-950/30 border border-indigo-900/40 rounded-xl text-xs text-indigo-300 space-y-2">
+                                        <p className="font-bold">🔒 Sua API Key é mantida segura:</p>
+                                        <p>A chave fica salva exclusivamente no seu navegador (<code>localStorage</code>) e é enviada diretamente para os servidores oficiais do Google via requisições diretas HTTPS.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+
+                    {/* MODAL ANALISAR NOVO PRODUTO COM IA */}
+                    {showAddModal && (
+                        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-5">
+                                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                                    <h3 className="font-bold text-lg text-white">⚡ Analisar Novo Produto/Nicho via IA</h3>
+                                    <button 
+                                        onClick={() => setShowAddModal(false)}
+                                        className="text-slate-400 hover:text-white text-lg font-bold"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <p className="text-xs text-slate-400">
+                                    Digite o nome de um produto, tendência ou link que você deseja avaliar para o seu canal de afiliados sem rosto:
+                                </p>
+
+                                <div>
+                                    <input
+                                        type="text"
+                                        placeholder="Ex: Escova Elétrica Alisadora, Fone Lenovo GM2 Pro, Ar Condicionado Portátil..."
+                                        value={newProductQuery}
+                                        onChange={(e) => setNewProductQuery(e.target.value)}
+                                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+                                    />
+                                </div>
+
+                                <div className="flex items-center justify-end space-x-3 pt-2">
+                                    <button
+                                        onClick={() => setShowAddModal(false)}
+                                        className="px-4 py-2 bg-slate-950 hover:bg-slate-800 text-slate-400 text-xs font-semibold rounded-xl border border-slate-800"
+                                    >
+                                        Cancelar
+                                    </button>
+                                    <button
+                                        onClick={handleAnalyzeNewProduct}
+                                        disabled={isAnalyzing || !newProductQuery.trim()}
+                                        className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-indigo-600/20 disabled:opacity-50"
+                                    >
+                                        {isAnalyzing ? 'Pesquisando Tendências...' : 'Analisar e Adicionar'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            );
+        }
+
+        // Renderizar React
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

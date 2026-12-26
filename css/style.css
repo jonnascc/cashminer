@@ -1,88 +1,203 @@
 :root {
-  --bg-deep: #061012;
-  --surface-card: rgba(11, 27, 30, 0.88);
-  --border-subtle: rgba(45, 212, 191, 0.22);
+  /* Superfícies Apple Dark Mode */
+  --bg-canvas: #0c1011;
+  --surface-elevated: #151b1d;
+  --surface-secondary: #1c2427;
+  --surface-input: #0e1315;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
 
-  /* Famílias de Prosperidade & Virada 2027 */
-  --emerald: #10b981;       /* Verde: equilíbrio, dinheiro, saúde financeira */
-  --turquoise: #14b8a6;     /* Azul-esverdeado / Turquesa (Aqua Splash 2027) */
-  --turquoise-glow: #2dd4bf;
-  --gold: #f59e0b;          /* Amarelo e dourado: ouro, abertura e negociação */
-  --orange: #f97316;        /* Laranja: ação e destravar iniciativas */
-  --orange-hover: #ea580c;
-  --beige-base: #f5efe6;    /* Bege: base acolhedora para páginas públicas */
+  /* Paleta Prosperidade 2027 (Acentos Semânticos) */
+  --emerald: #10b981;
+  --turquoise: #14b8a6;
+  --turquoise-soft: #2dd4bf;
+  --gold: #f59e0b;
+  --orange: #f97316;
+  --orange-deep: #ea580c;
+  --beige-base: #f5efe6;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background-color: var(--bg-deep);
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.12), transparent 38%),
-    radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.08), transparent 40%);
-  color: #e6f4f1;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(20, 184, 166, 0.11), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(245, 158, 11, 0.05), transparent);
+  color: #f3f6f6;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  letter-spacing: -0.011em;
 }
 
+h1, h2, h3 {
+  letter-spacing: -0.022em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cartões Elevados estilo macOS / iPadOS */
 .glass-card {
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+#radar-results > .glass-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+
+/* Barra Superior Translúcida (Vibrancy) */
+.apple-navbar {
+  background: rgba(12, 16, 17, 0.78);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .brand-badge {
-  background: linear-gradient(135deg, var(--turquoise-glow) 0%, var(--emerald) 60%, var(--gold) 100%);
+  background: linear-gradient(145deg, var(--turquoise-soft) 0%, var(--emerald) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(20, 184, 166, 0.25);
 }
 
-.euro-pill {
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-  border: 1px solid rgba(16, 185, 129, 0.4);
+/* Controle Segmentado estilo Apple */
+.segmented-control {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 3px;
+}
+
+.tab-btn {
+  border-radius: 11px !important;
+  font-size: 13px;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tab-active {
-  background: linear-gradient(135deg, var(--turquoise) 0%, #0d9488 100%);
-  color: #041314 !important;
-  font-weight: 700;
-  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
+  background: var(--surface-secondary) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(45, 212, 191, 0.28);
 }
 
+/* Botões Táteis Apple */
 .btn-action {
-  background: linear-gradient(135deg, var(--orange) 0%, #ea580c 100%);
+  background: linear-gradient(180deg, #fb923c 0%, var(--orange) 100%);
   color: #ffffff;
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(249, 115, 22, 0.28);
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-action:hover {
-  background: linear-gradient(135deg, #fb923c 0%, var(--orange) 100%);
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 18px rgba(249, 115, 22, 0.36);
 }
 
+.btn-action:active {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hairline-strong);
+  color: #e2e8f0;
+  border-radius: 12px;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.btn-secondary:active {
+  transform: scale(0.985);
+}
+
+/* Campos de Entrada estilo Ajustes macOS */
 .input-field {
-  background-color: #040c0e;
-  border: 1px solid rgba(45, 212, 191, 0.25);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--surface-input);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 13px;
+  color: #f8fafc;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.input-field:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .input-field:focus {
   outline: none;
-  border-color: var(--turquoise-glow);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+  background-color: #111719;
+  border-color: var(--turquoise-soft);
+  box-shadow: 0 0 0 3.5px rgba(20, 184, 166, 0.22);
+}
+
+/* Pílulas Semânticas */
+.euro-pill {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  font-variant-numeric: tabular-nums;
 }
 
 .niche-chip {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fde68a;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.24);
+  color: #fcd34d;
+  border-radius: 999px;
+  font-weight: 500;
   transition: all 0.15s ease;
 }
 
 .niche-chip:hover {
-  background: rgba(245, 158, 11, 0.24);
-  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.45);
   color: #ffffff;
 }
 
+.niche-chip:active {
+  transform: scale(0.97);
+}
+
 .hook-box {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(245, 158, 11, 0.07);
+  border: 1px solid rgba(245, 158, 11, 0.2);
   color: #fef3c7;
+  border-radius: 14px;
+}
+
+/* Barra de rolagem discreta estilo macOS */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
 }

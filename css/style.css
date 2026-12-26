@@ -1,1 +1,88 @@
+:root {
+  --bg-deep: #061012;
+  --surface-card: rgba(11, 27, 30, 0.88);
+  --border-subtle: rgba(45, 212, 191, 0.22);
 
+  /* Famílias de Prosperidade & Virada 2027 */
+  --emerald: #10b981;       /* Verde: equilíbrio, dinheiro, saúde financeira */
+  --turquoise: #14b8a6;     /* Azul-esverdeado / Turquesa (Aqua Splash 2027) */
+  --turquoise-glow: #2dd4bf;
+  --gold: #f59e0b;          /* Amarelo e dourado: ouro, abertura e negociação */
+  --orange: #f97316;        /* Laranja: ação e destravar iniciativas */
+  --orange-hover: #ea580c;
+  --beige-base: #f5efe6;    /* Bege: base acolhedora para páginas públicas */
+}
+
+body {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.08), transparent 40%);
+  color: #e6f4f1;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.glass-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, var(--turquoise-glow) 0%, var(--emerald) 60%, var(--gold) 100%);
+}
+
+.euro-pill {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.tab-active {
+  background: linear-gradient(135deg, var(--turquoise) 0%, #0d9488 100%);
+  color: #041314 !important;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
+}
+
+.btn-action {
+  background: linear-gradient(135deg, var(--orange) 0%, #ea580c 100%);
+  color: #ffffff;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.btn-action:hover {
+  background: linear-gradient(135deg, #fb923c 0%, var(--orange) 100%);
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+}
+
+.input-field {
+  background-color: #040c0e;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--turquoise-glow);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+}
+
+.niche-chip {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  transition: all 0.15s ease;
+}
+
+.niche-chip:hover {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: var(--gold);
+  color: #ffffff;
+}
+
+.hook-box {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fef3c7;
+}

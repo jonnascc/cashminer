@@ -5,116 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Quando reivindicar o site no Pinterest Business, cole o código de verificação abaixo: -->
   <!-- <meta name="p:domain_verify" content="SEU_CODIGO_PINTEREST" /> -->
-  <title>Faceless Affiliate Radar • CashMiner EU</title>
+  <title>CashMiner • EU Affiliate Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-teal-500/30 selection:text-teal-100">
 
   <!-- TELA DE CARREGAMENTO INICIAL -->
-  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#061012]">
-    <div class="w-10 h-10 border-4 border-teal-400 border-t-transparent rounded-full animate-spin mb-4"></div>
-    <p class="text-sm text-slate-300">Verificando sessão segura...</p>
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0c1011]">
+    <div class="w-9 h-9 border-[3px] border-teal-400/80 border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p class="text-xs font-medium text-slate-400">Iniciando CashMiner...</p>
   </div>
 
-  <!-- TELA DE LOGIN (FIREBASE AUTH) -->
-  <div id="login-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#061012]">
-    <div class="glass-card w-full max-w-md rounded-2xl p-8 shadow-2xl border-teal-500/30">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-11 h-11 rounded-xl brand-badge flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg">
+  <!-- TELA DE LOGIN (ESTILO APPLE ID / PRIVACY SHEET) -->
+  <div id="login-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-5 bg-[#0c1011]">
+    <div class="glass-card w-full max-w-[400px] p-8 sm:p-9">
+      <div class="flex flex-col items-center text-center mb-7">
+        <div class="w-14 h-14 rounded-[18px] brand-badge flex items-center justify-center text-slate-950 font-bold text-2xl mb-4">
           ⚡
         </div>
-        <div>
-          <h1 class="text-xl font-bold text-white">CashMiner • Acesso Restrito</h1>
-          <p class="text-xs text-teal-300/80">EU Marketplace Radar &amp; Faceless Copys</p>
-        </div>
+        <h1 class="text-2xl font-semibold text-white">CashMiner</h1>
+        <p class="text-xs text-slate-400 mt-1">Entre com sua conta de administrador</p>
       </div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">E-mail de Administrador</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">E-mail</label>
           <input
             type="email"
             id="login-email"
             required
-            placeholder="seu-email@exemplo.com"
-            class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500"
+            placeholder="nome@exemplo.com"
+            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Senha</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Senha</label>
           <input
             type="password"
             id="login-password"
             required
             placeholder="••••••••"
-            class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500"
+            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-500"
           />
         </div>
 
-        <div id="login-error" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-700/70 text-xs text-red-200"></div>
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300"></div>
 
         <button
           type="submit"
           id="login-btn"
-          class="btn-action w-full py-3 rounded-xl font-semibold shadow-lg transition cursor-pointer"
+          class="btn-action w-full py-2.5 text-sm mt-2 cursor-pointer"
         >
-          Entrar no Cockpit
+          Continuar
         </button>
       </form>
 
-      <p class="mt-6 text-center text-[11px] text-slate-400">
-        Protegido por Firebase Authentication • OPEX 0 €
+      <p class="mt-7 text-center text-[11px] text-slate-500">
+        Acesso Privado • Firebase Authentication
       </p>
     </div>
   </div>
 
   <!-- APLICAÇÃO PRINCIPAL -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
-    <!-- HEADER -->
-    <header class="border-b border-teal-900/60 bg-[#081518]/90 sticky top-0 z-30 backdrop-blur">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl brand-badge flex items-center justify-center text-slate-950 font-bold shadow">
+
+    <!-- BARRA DE NAVEGAÇÃO TRANSLÚCIDA (MACOS STYLE) -->
+    <header class="apple-navbar sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Identidade -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-[11px] brand-badge flex items-center justify-center text-slate-950 font-bold text-base">
             ⚡
           </div>
-          <div>
-            <div class="font-bold text-white leading-tight flex items-center gap-2">
-              <span>Faceless Affiliate Radar</span>
-              <span class="euro-pill text-[10px] px-2 py-0.5 rounded-full font-mono">EU • €</span>
+          <div class="hidden sm:block">
+            <div class="font-semibold text-[15px] text-white leading-tight flex items-center gap-2">
+              <span>CashMiner</span>
+              <span class="euro-pill text-[10px] px-2 py-0.5 rounded-full font-semibold">EU • €</span>
             </div>
-            <div class="text-xs text-teal-200/70">Inteligência Amazon.nl / Bol.com &amp; Pinterest SEO</div>
+            <div class="text-[11px] text-slate-400">Amazon.nl &amp; Pinterest Studio</div>
           </div>
         </div>
 
-        <!-- NAVEGAÇÃO CENTRAL -->
-        <nav class="flex items-center bg-[#050d0f] border border-teal-900/60 rounded-full p-1 text-xs sm:text-sm">
-          <button id="tab-btn-radar" class="tab-btn tab-active px-4 py-1.5 rounded-full font-medium transition cursor-pointer">
-            🔥 Radar de Produtos
+        <!-- Controle Segmentado Central -->
+        <nav class="segmented-control flex items-center gap-1" aria-label="Navegação principal">
+          <button id="tab-btn-radar" class="tab-btn tab-active px-3.5 py-1.5 font-medium cursor-pointer">
+            Radar
           </button>
-          <button id="tab-btn-content" class="tab-btn px-4 py-1.5 rounded-full font-medium text-slate-300 hover:text-white transition cursor-pointer">
-            ✨ Gerador de Conteúdo
+          <button id="tab-btn-content" class="tab-btn px-3.5 py-1.5 font-medium text-slate-400 hover:text-white cursor-pointer">
+            Conteúdo
           </button>
-          <button id="tab-btn-links" class="tab-btn px-4 py-1.5 rounded-full font-medium text-slate-300 hover:text-white transition cursor-pointer">
-            🔗 Encurtador &amp; /go/
+          <button id="tab-btn-links" class="tab-btn px-3.5 py-1.5 font-medium text-slate-400 hover:text-white cursor-pointer">
+            Links &amp; /go/
           </button>
         </nav>
 
-        <!-- AÇÕES DIREITA -->
-        <div class="flex items-center gap-2">
+        <!-- Controles Direita -->
+        <div class="flex items-center gap-2 shrink-0">
           <button
             id="api-status-btn"
-            class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-amber-400/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 transition flex items-center gap-2 cursor-pointer"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border border-amber-400/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 transition flex items-center gap-2 cursor-pointer"
           >
             <span id="api-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="api-status-text">Configurar API Groq</span>
+            <span id="api-status-text" class="hidden md:inline">Configurar API</span>
           </button>
 
           <button
             id="logout-btn"
             title="Encerrar sessão"
-            class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900/80 text-slate-300 hover:bg-red-950/60 hover:border-red-700 hover:text-red-200 transition cursor-pointer"
+            class="btn-secondary px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
           >
             Sair
           </button>
@@ -122,133 +122,147 @@
       </div>
     </header>
 
-    <!-- PAINEL DE CONFIGURAÇÃO DAS APIs -->
-    <section id="api-config-panel" class="hidden max-w-2xl w-full mx-auto mt-6 px-4">
-      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl space-y-5 border-emerald-500/40">
+    <!-- FOLHA DE AJUSTES DAS APIs (DISCLOSURE SHEET) -->
+    <section id="api-config-panel" class="hidden max-w-xl w-full mx-auto mt-6 px-4 sm:px-6">
+      <div class="glass-card p-6 sm:p-7 space-y-5 border-teal-400/25">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            ⚙️ Motores de IA (Custo 0 €)
-          </h2>
-          <button id="close-api-panel-btn" class="text-xs text-slate-300 hover:text-white cursor-pointer">Fechar ✕</button>
+          <div>
+            <h2 class="text-base font-semibold text-white">Motores de Inteligência Artificial</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Groq principal (~1s) com reserva automática no Gemini</p>
+          </div>
+          <button id="close-api-panel-btn" class="btn-secondary w-7 h-7 flex items-center justify-center text-xs text-slate-300 cursor-pointer" aria-label="Fechar">✕</button>
         </div>
 
-        <p class="text-xs text-slate-300 leading-relaxed">
-          O <strong class="text-emerald-300">Groq (GPT-OSS 120B / 20B)</strong> é o motor principal (~1–2s no plano gratuito) com autodescoberta de modelos. O Gemini (<strong class="text-teal-300">3.5 Flash-Lite / 3.8 Flash</strong>) atua como reserva automática.
-        </p>
+        <div class="space-y-3.5 bg-[#0e1315] p-4 rounded-2xl border border-white/[0.06]">
+          <div>
+            <label class="block text-xs font-medium text-emerald-300 mb-1.5">
+              Chave Groq (Principal • gsk_...)
+            </label>
+            <input
+              type="password"
+              id="groq-key-input"
+              placeholder="gsk_..."
+              class="input-field w-full px-3.5 py-2.5 text-sm font-mono"
+            />
+          </div>
 
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1.5">
-            1. Chave API Groq — Motor Principal (começa com gsk_...)
-          </label>
-          <input
-            type="password"
-            id="groq-key-input"
-            placeholder="gsk_..."
-            class="input-field w-full px-4 py-3 rounded-xl text-white font-mono text-sm"
-          />
+          <div>
+            <label class="block text-xs font-medium text-teal-300 mb-1.5">
+              Chave Gemini (Reserva Opcional • AIzaSy...)
+            </label>
+            <input
+              type="password"
+              id="gemini-key-input"
+              placeholder="AIzaSy..."
+              class="input-field w-full px-3.5 py-2.5 text-sm font-mono"
+            />
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-teal-300 mb-1.5">
-            2. Chave API Gemini — Fallback Opcional (começa com AIzaSy...)
-          </label>
-          <input
-            type="password"
-            id="gemini-key-input"
-            placeholder="AIzaSy..."
-            class="input-field w-full px-4 py-3 rounded-xl text-white font-mono text-sm"
-          />
-        </div>
-
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button
-            id="save-api-keys-btn"
-            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer"
-          >
-            Salvar Configurações
-          </button>
-          <button
-            id="clear-api-keys-btn"
-            class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 text-sm transition cursor-pointer"
-          >
-            Limpar Chaves
-          </button>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/30 text-xs text-teal-100 leading-relaxed">
-          🔒 As chaves ficam salvas exclusivamente no <code class="text-amber-300">localStorage</code> deste navegador.
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-[11px] text-slate-400">🔒 Salvo apenas neste navegador</span>
+          <div class="flex items-center gap-2">
+            <button
+              id="clear-api-keys-btn"
+              class="btn-secondary px-3.5 py-2 text-xs font-medium cursor-pointer"
+            >
+              Limpar
+            </button>
+            <button
+              id="save-api-keys-btn"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Salvar Ajustes
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- ÁREA DE TRABALHO PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
 
-      <!-- MONITOR DE STATUS & LOG EM TEMPO REAL -->
-      <section class="glass-card rounded-2xl p-4 border-teal-900/60">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2.5">
-            <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Status do Sistema:</span>
-            <span id="live-status-label" class="text-xs font-mono text-teal-300">Pronto para executar</span>
+      <!-- BARRA DE STATUS DISCRETA (REVELAÇÃO PROGRESSIVA) -->
+      <section class="glass-card px-4 py-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+            <span id="live-status-label" class="text-xs text-slate-300 truncate">Pronto para executar</span>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="live-timer-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#050d0f] border border-teal-900/70 text-amber-300">0.0s</span>
-            <button id="clear-log-btn" class="text-[11px] text-slate-300 hover:text-white px-2.5 py-0.5 rounded bg-slate-900/90 border border-slate-700 cursor-pointer">
-              Limpar Log
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="live-timer-badge" class="tabular-nums text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.05] text-slate-300">0.0s</span>
+            <button
+              type="button"
+              id="toggle-log-btn"
+              class="text-[11px] font-medium text-teal-300 hover:text-teal-200 px-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition cursor-pointer"
+            >
+              Detalhes ▾
             </button>
           </div>
         </div>
-        <div id="execution-log-list" class="bg-[#040a0c] border border-teal-950 rounded-xl p-3 max-h-32 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-300">
-          <div>[Sistema] Cockpit modular carregado. Verifique se o botão no topo está verde ("Groq Ativa").</div>
+
+        <!-- Gaveta de Log Recolhida por Padrão -->
+        <div id="log-drawer" class="hidden mt-3 pt-3 border-t border-white/[0.07] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-400">Histórico de execução da sessão</span>
+            <button id="clear-log-btn" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/[0.05] cursor-pointer">
+              Limpar
+            </button>
+          </div>
+          <div id="execution-log-list" class="bg-[#0b0f10] border border-white/[0.06] rounded-xl p-3 max-h-32 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-300">
+            <div>[Sistema] Interface modular carregada.</div>
+          </div>
         </div>
       </section>
 
       <!-- ABA 1: RADAR DE PRODUTOS -->
       <div id="view-radar" class="space-y-6">
-        <div class="glass-card rounded-2xl p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <h2 class="text-lg font-bold text-white">🔥 Radar de Oportunidades • Marketplaces Europa (NL / EU)</h2>
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <button type="button" class="niche-chip px-2.5 py-1 rounded-full cursor-pointer" data-niche="Cozy Gaming Setup & RGB Desk Accessories">
-                🎮 Preset Games
+        <div class="glass-card p-6 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold text-white">Radar de Oportunidades</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Descubra produtos visuais com margem em Euro (€) para Amazon.nl e Bol.com</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" class="niche-chip px-3 py-1 cursor-pointer" data-niche="Cozy Gaming Setup & RGB Desk Accessories">
+                🎮 Games
               </button>
-              <button type="button" class="niche-chip px-2.5 py-1 rounded-full cursor-pointer" data-niche="Tattoo Aftercare Balm & Temporary Fine Line Tattoos">
-                🖋️ Preset Tattoos
+              <button type="button" class="niche-chip px-3 py-1 cursor-pointer" data-niche="Tattoo Aftercare Balm & Temporary Fine Line Tattoos">
+                🖋️ Tattoos
               </button>
-              <button type="button" class="niche-chip px-2.5 py-1 rounded-full cursor-pointer" data-niche="Home Organization & Smart Kitchen Gadgets">
-                🏠 Preset Home
+              <button type="button" class="niche-chip px-3 py-1 cursor-pointer" data-niche="Home Organization & Smart Kitchen Gadgets">
+                🏠 Casa
               </button>
             </div>
           </div>
-          <p class="text-sm text-slate-300/80 mb-5">Mineração instantânea de produtos visuais e ticket em Euro (€) para Amazon.nl e Bol.com.</p>
 
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="md:col-span-1">
-              <label class="block text-xs text-teal-200/80 mb-1">Nicho ou Subnicho</label>
-              <input id="radar-niche" type="text" value="Cozy Gaming Setup & RGB Desk Accessories" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div class="md:col-span-5">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Nicho ou Subnicho</label>
+              <input id="radar-niche" type="text" value="Cozy Gaming Setup & RGB Desk Accessories" class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
-            <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Marketplace Alvo</label>
-              <select id="radar-market" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="Holanda / Europa (Amazon.nl & Bol.com)">Holanda / Europa (Amazon.nl &amp; Bol.com)</option>
-                <option value="União Europeia Geral (Amazon.nl / Amazon.de / Amazon.es)">União Europeia (Amazon NL / DE / ES)</option>
-                <option value="Brasil (Amazon BR / Shopee / Mercado Livre)">Brasil (Amazon BR / Shopee / ML)</option>
+            <div class="md:col-span-4">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Marketplace</label>
+              <select id="radar-market" class="input-field w-full px-3.5 py-2.5 text-sm">
+                <option value="Holanda / Europa (Amazon.nl & Bol.com)">Holanda (Amazon.nl &amp; Bol.com)</option>
+                <option value="União Europeia Geral (Amazon.nl / Amazon.de / Amazon.es)">União Europeia (NL / DE / ES)</option>
+                <option value="Brasil (Amazon BR / Shopee / Mercado Livre)">Brasil (Amazon BR / Shopee)</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Idioma dos Cards &amp; Ganchos</label>
-              <select id="radar-lang" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="Inglês (EU / Internacional)">Inglês (EU / Internacional)</option>
-                <option value="Holandês / Nederlands (Local NL/BE)">Holandês / Nederlands (NL/BE)</option>
-                <option value="Português do Brasil (Revisão)">Português (Revisão)</option>
+            <div class="md:col-span-3">
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma</label>
+              <select id="radar-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
+                <option value="Inglês (EU / Internacional)">Inglês (EU)</option>
+                <option value="Holandês / Nederlands (Local NL/BE)">Holandês (NL/BE)</option>
+                <option value="Português do Brasil (Revisão)">Português</option>
               </select>
             </div>
-            <div class="flex items-end">
-              <button id="radar-btn" class="btn-action w-full py-2.5 px-4 rounded-xl disabled:opacity-70 disabled:cursor-not-allowed text-sm font-semibold shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>Minerar Produtos (~1s)</span>
-              </button>
-            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button id="radar-btn" class="btn-action w-full sm:w-auto px-6 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span>Minerar Produtos</span>
+            </button>
           </div>
         </div>
 
@@ -257,138 +271,164 @@
 
       <!-- ABA 2: GERADOR DE CONTEÚDO -->
       <div id="view-content" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-6">
-          <h2 class="text-lg font-bold text-white mb-1">✨ Fábrica de Ativos Faceless • Pinterest &amp; Shorts EU</h2>
-          <p class="text-sm text-slate-300/80 mb-5">Gere Pins SEO com compliance (#ad), roteiros curtos e mini-reviews sem mostrar o rosto.</p>
+        <div class="glass-card p-6 sm:p-7 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Estúdio de Conteúdo Faceless</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Crie Pins otimizados para SEO com aviso #ad, roteiros curtos e mini-reviews</p>
+          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Nome do Produto</label>
-              <input id="copy-product" type="text" placeholder="Ex: Govee RGBIC Gaming Light Bars" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Produto</label>
+              <input id="copy-product" type="text" placeholder="Ex: Govee RGBIC Light Bars" class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Formato &amp; Canal</label>
-              <select id="copy-format" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="Pin Viral + Título/Descrição SEO com #ad (Pinterest -> Link /go/)">Pin Viral + SEO com #ad (Pinterest → /go/)</option>
-                <option value="Vídeo Curto de Demonstração 30s (YouTube Shorts / Reels EU)">Vídeo Demonstração 30s (Shorts / Reels EU)</option>
-                <option value="Mini-Review Objetivo estilo 'Amazon.nl Find Tested'">Mini-Review "Amazon.nl Find Tested"</option>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Formato</label>
+              <select id="copy-format" class="input-field w-full px-3.5 py-2.5 text-sm">
+                <option value="Pin Viral + Título/Descrição SEO com #ad (Pinterest -> Link /go/)">Pin Pinterest SEO + #ad</option>
+                <option value="Vídeo Curto de Demonstração 30s (YouTube Shorts / Reels EU)">Vídeo Curto 30s (Shorts/Reels)</option>
+                <option value="Mini-Review Objetivo estilo 'Amazon.nl Find Tested'">Mini-Review "Amazon.nl Find"</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Idioma do Roteiro / Copy</label>
-              <select id="copy-lang" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="Inglês (English - EU/NL)">Inglês (English - EU/NL)</option>
-                <option value="Holandês (Nederlands - Amazon.nl/Bol.com)">Holandês (Nederlands - NL/BE)</option>
-                <option value="Português do Brasil">Português (PT-BR)</option>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma</label>
+              <select id="copy-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
+                <option value="Inglês (English - EU/NL)">Inglês (EU/NL)</option>
+                <option value="Holandês (Nederlands - Amazon.nl/Bol.com)">Holandês (NL/BE)</option>
+                <option value="Português do Brasil">Português</option>
               </select>
             </div>
           </div>
 
-          <div class="mb-4">
-            <label class="block text-xs text-teal-200/80 mb-1">Principal Benefício / Problema que Resolve</label>
-            <input id="copy-benefit" type="text" placeholder="Ex: Transforms a plain desk into an immersive cozy gaming setup in 5 minutes" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Principal Benefício</label>
+            <input id="copy-benefit" type="text" placeholder="Ex: Transforms a plain desk into a cozy gaming setup in 5 minutes" class="input-field w-full px-3.5 py-2.5 text-sm" />
           </div>
 
-          <button id="copy-btn" class="btn-action px-6 py-2.5 rounded-xl disabled:opacity-70 disabled:cursor-not-allowed text-sm font-semibold shadow-lg transition inline-flex items-center gap-2 cursor-pointer">
-            <span>Gerar Copy em Tempo Real</span>
-          </button>
+          <div class="flex justify-end pt-1">
+            <button id="copy-btn" class="btn-action w-full sm:w-auto px-6 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+              <span>Gerar Roteiro</span>
+            </button>
+          </div>
         </div>
 
-        <!-- CAIXA DE SAÍDA COM STREAMING AO VIVO -->
-        <div id="copy-output-box" class="hidden glass-card rounded-2xl p-6 space-y-4 border-teal-500/40">
+        <!-- CAIXA DE SAÍDA EM STREAMING -->
+        <div id="copy-output-box" class="hidden glass-card p-6 sm:p-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
-              <h3 class="font-bold text-white">📋 Ativo Gerado</h3>
-              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-500/40">Conectando...</span>
+              <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-teal-400 border-t-transparent rounded-full animate-spin"></div>
+              <h3 class="text-sm font-semibold text-white">Roteiro Gerado</h3>
+              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">Conectando...</span>
             </div>
             <div class="flex items-center gap-2">
-              <button id="copy-cancel-btn" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-800/70 hover:bg-red-900/60 text-xs text-red-200 cursor-pointer">
+              <button id="copy-cancel-btn" class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-xs text-red-300 cursor-pointer">
                 Parar
               </button>
-              <button id="copy-output-btn" class="px-3 py-1.5 rounded-lg bg-teal-900/70 hover:bg-teal-800 border border-teal-600/40 text-xs text-white cursor-pointer">
+              <button id="copy-output-btn" class="btn-secondary px-3.5 py-1.5 text-xs font-medium cursor-pointer">
                 Copiar Texto
               </button>
             </div>
           </div>
-          <pre id="copy-output" class="whitespace-pre-wrap text-sm text-slate-100 font-sans leading-relaxed bg-[#040a0c] p-4 rounded-xl border border-teal-950 min-h-[120px]"></pre>
+          <pre id="copy-output" class="whitespace-pre-wrap text-[13.5px] text-slate-100 font-sans leading-relaxed bg-[#0e1315] p-5 rounded-2xl border border-white/[0.06] min-h-[120px]"></pre>
         </div>
       </div>
 
-      <!-- ABA 3: ENCURTADOR & PÁGINA PONTE /GO/ -->
+      <!-- ABA 3: LINKS & PÁGINA PONTE /GO/ -->
       <div id="view-links" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="glass-card rounded-2xl p-6 space-y-4">
-          <h2 class="text-lg font-bold text-white">🔗 Rastreador de Links (UTM)</h2>
-          <p class="text-xs text-slate-300/80">Identifique qual canal (Pinterest, Shorts, Reels) gera cliques na Amazon.nl.</p>
-
-          <div>
-            <label class="block text-xs text-teal-200/80 mb-1">Link Oficial de Afiliado (Amazon.nl / SiteStripe)</label>
-            <input id="utm-url" type="url" placeholder="https://www.amazon.nl/dp/..." class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
+        <!-- Card UTM -->
+        <div class="glass-card p-6 sm:p-7 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Origem (Source)</label>
-              <select id="utm-source" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="pinterest">Pinterest</option>
-                <option value="youtube_shorts">YouTube Shorts</option>
-                <option value="instagram_reels">Instagram Reels</option>
-                <option value="tiktok">TikTok</option>
-              </select>
+              <h2 class="text-lg font-semibold text-white">Rastreador UTM</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Identifique qual canal gera cliques na Amazon.nl</p>
             </div>
+
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Nome da Campanha</label>
-              <input id="utm-campaign" type="text" placeholder="nl_gaming_01" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Link de Afiliado (SiteStripe)</label>
+              <input id="utm-url" type="url" placeholder="https://www.amazon.nl/dp/..." class="input-field w-full px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Canal</label>
+                <select id="utm-source" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="pinterest">Pinterest</option>
+                  <option value="youtube_shorts">YouTube Shorts</option>
+                  <option value="instagram_reels">Instagram Reels</option>
+                  <option value="tiktok">TikTok</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Campanha</label>
+                <input id="utm-campaign" type="text" placeholder="nl_gaming_01" class="input-field w-full px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <div id="utm-result-box" class="hidden p-3 rounded-xl bg-[#0e1315] border border-white/[0.08] flex items-center justify-between gap-2">
+              <input id="utm-result" readonly class="bg-transparent text-xs text-emerald-400 flex-1 outline-none font-mono" />
+              <button id="copy-utm-btn" class="btn-secondary px-3 py-1 text-xs cursor-pointer">Copiar</button>
             </div>
           </div>
 
-          <button id="build-utm-btn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 text-sm font-bold transition cursor-pointer">
+          <button id="build-utm-btn" class="w-full py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-sm font-semibold transition cursor-pointer mt-2">
             Gerar Link Rastreável
           </button>
-
-          <div id="utm-result-box" class="hidden p-3 rounded-xl bg-[#040a0c] border border-teal-900/70 flex items-center justify-between gap-2">
-            <input id="utm-result" readonly class="bg-transparent text-xs text-emerald-400 flex-1 outline-none font-mono" />
-            <button id="copy-utm-btn" class="px-3 py-1 rounded bg-teal-900/70 text-xs text-white cursor-pointer">Copiar</button>
-          </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-6 space-y-4 border-amber-500/30">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold text-white">🚀 Gerador de Página Ponte (/go/)</h2>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5efe6] text-[#1c1917] font-semibold">Base Bege + CTA Laranja</span>
-          </div>
-          <p class="text-xs text-slate-300/80">Gera uma página HTML acolhedora, rápida (2s) e com aviso de afiliado conforme regras da Amazon.nl e Pinterest.</p>
-
-          <div>
-            <label class="block text-xs text-teal-200/80 mb-1">Título do Produto na Página</label>
-            <input id="go-title" type="text" placeholder="RGBIC Cozy Desk Light Bars • Official Amazon.nl Find" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-teal-200/80 mb-1">Link de Destino (Afiliado Amazon.nl)</label>
-            <input id="go-dest" type="url" placeholder="https://www.amazon.nl/..." class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Idioma da Página</label>
-              <select id="go-lang" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white">
-                <option value="en">Inglês (EU / Internacional)</option>
-                <option value="nl">Holandês (Nederlands)</option>
-                <option value="pt">Português (Brasil)</option>
-              </select>
+        <!-- Card Página Ponte /go/ -->
+        <div class="glass-card p-6 sm:p-7 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-semibold text-white">Página Ponte (/go/)</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Redirecionamento limpo em 2s com aviso #ad</p>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#f5efe6] text-[#1c1917] font-semibold shrink-0">Bege + Laranja</span>
             </div>
+
             <div>
-              <label class="block text-xs text-teal-200/80 mb-1">Nome do Arquivo</label>
-              <input id="go-filename" type="text" value="desk-lights.html" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm text-white" />
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Título da Oferta</label>
+              <input id="go-title" type="text" placeholder="RGBIC Cozy Desk Lights • Amazon.nl Find" class="input-field w-full px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Link de Destino (Amazon.nl)</label>
+              <input id="go-dest" type="url" placeholder="https://www.amazon.nl/..." class="input-field w-full px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma da Página</label>
+                <select id="go-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="en">Inglês (EU)</option>
+                  <option value="nl">Holandês (NL)</option>
+                  <option value="pt">Português</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Arquivo HTML</label>
+                <input id="go-filename" type="text" value="desk-lights.html" class="input-field w-full px-3.5 py-2.5 text-sm" />
+              </div>
             </div>
           </div>
 
-          <button id="download-go-btn" class="btn-action w-full py-2.5 rounded-xl text-sm font-semibold shadow-lg transition cursor-pointer">
-            Baixar Página /go/ Pronta (.html)
+          <button id="download-go-btn" class="btn-action w-full py-2.5 text-sm cursor-pointer mt-2">
+            Baixar Página /go/ (.html)
           </button>
         </div>
       </div>
 
     </main>
   </div>
+
+  <!-- Controle discreto da gaveta de detalhes do log -->
+  <script>
+    document.getElementById("toggle-log-btn").addEventListener("click", function () {
+      const drawer = document.getElementById("log-drawer");
+      const isHidden = drawer.classList.toggle("hidden");
+      this.textContent = isHidden ? "Detalhes ▾" : "Ocultar ▴";
+    });
+  </script>
 
   <script type="module" src="JS/app.js"></script>
 </body>

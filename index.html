@@ -143,7 +143,7 @@
         </div>
 
         <p class="text-xs text-slate-400 leading-relaxed">
-          O <strong class="text-emerald-300">Groq (Llama 3.3 70B)</strong> é o motor principal (~1 segundo no plano gratuito). O campo do Gemini é opcional e usa <strong class="text-slate-200">Gemini 2.5 Flash</strong> como reserva automática.
+          O <strong class="text-emerald-300">Groq (GPT-OSS 120B / 20B)</strong> é o motor principal (~1 segundo no plano gratuito) com autodescoberta de modelos. O campo do Gemini é opcional e usa <strong class="text-slate-200">Gemini 3.5 Flash-Lite / 3.8 Flash</strong> como reserva automática.
         </p>
 
         <div>
@@ -194,7 +194,7 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
 
-      <!-- MONITOR DE STATUS & LOG DE EXECUÇÃO EM TEMPO REAL (SEMPRE VISÍVEL) -->
+      <!-- MONITOR DE STATUS & LOG DE EXECUÇÃO EM TEMPO REAL -->
       <section class="glass-card rounded-2xl p-4 border border-slate-800">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2.5">
@@ -209,7 +209,7 @@
             </button>
           </div>
         </div>
-        <div id="execution-log-list" class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3 max-h-28 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-400">
+        <div id="execution-log-list" class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3 max-h-32 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-400">
           <div>[Sistema] Aguardando comando. Certifique-se de que o botão no topo está verde ("Groq Ativa").</div>
         </div>
       </section>
@@ -458,12 +458,22 @@
   <script>
     const GROQ_STORAGE_KEY = "cashminer_groq_api_key";
     const GEMINI_STORAGE_KEY = "cashminer_gemini_api_key";
-    const GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+
+    // Modelos ativos no plano gratuito / developer
+    const GROQ_DEFAULT_MODELS = [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3.8-27b"
+    ];
+    const GEMINI_DEFAULT_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash"
+    ];
+
     const SPINNER_SVG = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
     let activeUserAbort = null;
     let lastRadarItems = [];
 
-    // SISTEMA DE STATUS & LOG DE EXECUÇÃO EM TEMPO REAL
     function setLiveStatus(label, state = "idle") {
       const dot = document.getElementById("live-status-dot");
       const text = document.getElementById("live-status-label");
@@ -539,7 +549,7 @@
       } else if (geminiKey) {
         btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 transition flex items-center gap-2 cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-indigo-400";
-        text.textContent = "Gemini 2.5 Ativo (Falta Groq)";
+        text.textContent = "Gemini 3.5 Ativo (Falta Groq)";
       } else {
         btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-2 cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
@@ -610,7 +620,46 @@
       });
     }
 
-    // MOTOR JSON ESTRUTURADO (GROQ PRINCIPAL -> GEMINI 2.5/2.0 FALLBACK)
+    // Extrator seguro de JSON (mesmo se o modelo devolver texto ao redor)
+    function parseSafeJsonArray(rawText) {
+      const cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const match = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+        if (!match) throw new Error("A resposta da IA não veio em JSON válido.");
+        parsed = JSON.parse(match[0]);
+      }
+      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed.produtos)) return parsed.produtos;
+      if (Array.isArray(parsed.products)) return parsed.products;
+      const firstArray = Object.values(parsed).find((v) => Array.isArray(v));
+      return firstArray || [];
+    }
+
+    // Autodescoberta de modelos ativos na conta Groq
+    async function discoverGroqModels(groqKey, signal) {
+      try {
+        logStep("Consultando lista de modelos ativos na sua conta Groq...", "warn");
+        const res = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { "Authorization": `Bearer ${groqKey}` },
+          signal
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const blocked = ["whisper", "tts", "guard", "safeguard", "orpheus", "embed", "moderation"];
+        const ids = (data?.data || [])
+          .map((m) => m.id)
+          .filter((id) => id && !blocked.some((b) => id.toLowerCase().includes(b)));
+        if (ids.length) logStep(`Modelos disponíveis na Groq: ${ids.join(", ")}`, "info");
+        return ids;
+      } catch {
+        return [];
+      }
+    }
+
+    // MOTOR JSON ESTRUTURADO (GROQ PRINCIPAL + AUTODESCOBERTA -> GEMINI 3.5/3.8 FALLBACK)
     async function fetchStructuredProducts(promptText, onStatus) {
       const groqKey = getGroqKey();
       const geminiKey = getGeminiKey();
@@ -618,7 +667,7 @@
       if (!groqKey && !geminiKey) {
         logStep("ERRO: Nenhuma chave de API encontrada. Abrindo painel de configuração...", "error");
         toggleApiModal(true);
-        throw new Error("Chave API ausente! Cole sua chave da Groq (gsk_...) no painel azul acima e clique em 'Salvar Configurações'.");
+        throw new Error("Chave API ausente! Cole sua chave da Groq (gsk_...) no painel acima e clique em 'Salvar Configurações'.");
       }
 
       cancelActiveRequest();
@@ -627,67 +676,86 @@
       let groqErrDetail = "";
 
       if (groqKey) {
-        const msg = "Enviando requisição para Groq (llama-3.3-70b-versatile)...";
-        logStep(msg, "info");
-        if (onStatus) onStatus(msg);
+        let candidateModels = [...GROQ_DEFAULT_MODELS];
+        let discoveredOnce = false;
 
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
-        const onAbort = () => controller.abort();
-        userSignal.addEventListener("abort", onAbort, { once: true });
-
-        try {
-          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${groqKey}`,
-              "Content-Type": "application/json"
-            },
-            signal: controller.signal,
-            body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
-              messages: [
-                {
-                  role: "system",
-                  content: "You are an expert European & global e-commerce affiliate strategist. Always reply strictly with valid JSON."
-                },
-                { role: "user", content: promptText }
-              ],
-              response_format: { type: "json_object" },
-              temperature: 0.7
-            })
-          });
-
-          clearTimeout(timer);
-          userSignal.removeEventListener("abort", onAbort);
-
-          if (res.ok) {
-            logStep("Groq respondeu HTTP 200 OK. Extraindo JSON...", "success");
-            const data = await res.json();
-            const raw = data?.choices?.[0]?.message?.content || "{}";
-            const parsed = JSON.parse(raw);
-            const items = Array.isArray(parsed) ? parsed : (parsed.produtos || parsed.products || Object.values(parsed)[0] || []);
-            return { items, engine: "Groq • Llama 3.3 70B" };
-          }
-
-          const errData = await res.json().catch(() => ({}));
-          groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
-          logStep(`Falha na Groq (${groqErrDetail}).`, "error");
-          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
-          if (onStatus) onStatus("Groq falhou. Tentando fallback Gemini 2.5...");
-        } catch (err) {
-          clearTimeout(timer);
-          userSignal.removeEventListener("abort", onAbort);
+        for (let i = 0; i < candidateModels.length; i++) {
+          const model = candidateModels[i];
           if (userSignal.aborted) throw new Error("Operação cancelada.");
-          groqErrDetail = err.message;
-          logStep(`Erro de conexão Groq: ${groqErrDetail}`, "error");
-          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
+
+          const msg = `Enviando requisição para Groq (${model})...`;
+          logStep(msg, "info");
+          if (onStatus) onStatus(msg);
+
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 15000);
+          const onAbort = () => controller.abort();
+          userSignal.addEventListener("abort", onAbort, { once: true });
+
+          try {
+            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${groqKey}`,
+                "Content-Type": "application/json"
+              },
+              signal: controller.signal,
+              body: JSON.stringify({
+                model,
+                messages: [
+                  {
+                    role: "system",
+                    content: "You are an expert European e-commerce affiliate strategist. Reply ONLY with a valid JSON object containing a 'produtos' array."
+                  },
+                  { role: "user", content: promptText }
+                ],
+                response_format: { type: "json_object" },
+                temperature: 0.7,
+                max_completion_tokens: 2048
+              })
+            });
+
+            clearTimeout(timer);
+            userSignal.removeEventListener("abort", onAbort);
+
+            if (res.ok) {
+              logStep(`Groq (${model}) respondeu HTTP 200 OK. Extraindo JSON...`, "success");
+              const data = await res.json();
+              const raw = data?.choices?.[0]?.message?.content || "{}";
+              const items = parseSafeJsonArray(raw);
+              return { items, engine: `Groq • ${model}` };
+            }
+
+            const errData = await res.json().catch(() => ({}));
+            groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
+            logStep(`Falha em ${model}: ${groqErrDetail}`, "warn");
+
+            // Se falhar por modelo descontinuado e ainda não consultamos /v1/models, busca lista real da conta
+            if (!discoveredOnce && (res.status === 404 || res.status === 400)) {
+              discoveredOnce = true;
+              const liveModels = await discoverGroqModels(groqKey, userSignal);
+              for (const liveId of liveModels) {
+                if (!candidateModels.includes(liveId)) candidateModels.push(liveId);
+              }
+            }
+          } catch (err) {
+            clearTimeout(timer);
+            userSignal.removeEventListener("abort", onAbort);
+            if (userSignal.aborted) throw new Error("Operação cancelada.");
+            groqErrDetail = err.message;
+            logStep(`Erro de rede em ${model}: ${groqErrDetail}`, "error");
+          }
         }
+
+        if (!geminiKey) {
+          throw new Error(`Groq: ${groqErrDetail}`);
+        }
+        if (onStatus) onStatus("Alternando para fallback Gemini...");
       }
 
       if (geminiKey) {
         let lastGeminiErr = "";
-        for (const model of GEMINI_FALLBACK_MODELS) {
+        for (const model of GEMINI_DEFAULT_MODELS) {
           const msg = `Tentando fallback ${model}...`;
           logStep(msg, "warn");
           if (onStatus) onStatus(msg);
@@ -707,8 +775,7 @@
             logStep(`${model} respondeu HTTP 200 OK.`, "success");
             const data = await res.json();
             const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-            const parsed = JSON.parse(raw);
-            const items = Array.isArray(parsed) ? parsed : (parsed.produtos || parsed.products || Object.values(parsed)[0] || []);
+            const items = parseSafeJsonArray(raw);
             return { items, engine: `Gemini Fallback (${model})` };
           }
 
@@ -739,36 +806,54 @@
       let groqErrDetail = "";
 
       if (groqKey) {
-        logStep("Iniciando streaming na Groq (llama-3.3-70b-versatile)...", "info");
-        if (onStatus) onStatus("Gerando ao vivo (Groq Llama 3.3 70B)...");
-        try {
-          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${groqKey}`,
-              "Content-Type": "application/json"
-            },
-            signal: userSignal,
-            body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
-              messages: [
-                {
-                  role: "system",
-                  content: "You are an elite faceless affiliate copywriter specializing in European marketplaces (Bol.com, Amazon.nl) and high-intent social search (Pinterest, YouTube Shorts, Reels)."
-                },
-                { role: "user", content: promptText }
-              ],
-              stream: true,
-              temperature: 0.75
-            })
-          });
+        let candidateModels = [...GROQ_DEFAULT_MODELS];
+        let discoveredOnce = false;
 
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
-            logStep(`Erro streaming Groq: ${groqErrDetail}`, "error");
-            if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
-          } else {
+        for (let i = 0; i < candidateModels.length; i++) {
+          const model = candidateModels[i];
+          if (userSignal.aborted) throw new Error("Geração interrompida.");
+
+          logStep(`Iniciando streaming na Groq (${model})...`, "info");
+          if (onStatus) onStatus(`Gerando ao vivo (${model})...`);
+
+          try {
+            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Authorization": `Bearer ${groqKey}`,
+                "Content-Type": "application/json"
+              },
+              signal: userSignal,
+              body: JSON.stringify({
+                model,
+                messages: [
+                  {
+                    role: "system",
+                    content: "You are an elite faceless affiliate copywriter specializing in European marketplaces (Bol.com, Amazon.nl) and high-intent social search (Pinterest, YouTube Shorts, Reels)."
+                  },
+                  { role: "user", content: promptText }
+                ],
+                stream: true,
+                temperature: 0.75,
+                max_completion_tokens: 2048
+              })
+            });
+
+            if (!res.ok) {
+              const errData = await res.json().catch(() => ({}));
+              groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
+              logStep(`Erro streaming em ${model}: ${groqErrDetail}`, "warn");
+
+              if (!discoveredOnce && (res.status === 404 || res.status === 400)) {
+                discoveredOnce = true;
+                const liveModels = await discoverGroqModels(groqKey, userSignal);
+                for (const liveId of liveModels) {
+                  if (!candidateModels.includes(liveId)) candidateModels.push(liveId);
+                }
+              }
+              continue;
+            }
+
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
             let buffer = "";
@@ -794,18 +879,19 @@
                 } catch {}
               }
             }
-            return "Groq • Llama 3.3 70B";
+            return `Groq • ${model}`;
+          } catch (err) {
+            if (userSignal.aborted) throw new Error("Geração interrompida.");
+            groqErrDetail = err.message;
           }
-        } catch (err) {
-          if (userSignal.aborted) throw new Error("Geração interrompida.");
-          groqErrDetail = err.message;
-          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
         }
+
+        if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
       }
 
       if (geminiKey) {
         let lastGeminiErr = "";
-        for (const model of GEMINI_FALLBACK_MODELS) {
+        for (const model of GEMINI_DEFAULT_MODELS) {
           logStep(`Iniciando streaming fallback ${model}...`, "warn");
           if (onStatus) onStatus(`Gerando via fallback ${model}...`);
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(geminiKey)}`;

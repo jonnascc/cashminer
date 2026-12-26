@@ -7,51 +7,51 @@
   <!-- <meta name="p:domain_verify" content="SEU_CODIGO_PINTEREST" /> -->
   <title>CashMiner • EU Affiliate Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
-<body class="min-h-screen flex flex-col selection:bg-teal-500/30 selection:text-teal-100">
+<body class="min-h-screen flex flex-col selection:bg-teal-500/20 selection:text-teal-900">
 
-  <!-- TELA DE CARREGAMENTO INICIAL -->
-  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0c1011]">
-    <div class="w-9 h-9 border-[3px] border-teal-400/80 border-t-transparent rounded-full animate-spin mb-3"></div>
-    <p class="text-xs font-medium text-slate-400">Iniciando CashMiner...</p>
+  <!-- TELA DE CARREGAMENTO -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#f5f5f7]">
+    <div class="w-8 h-8 border-[3px] border-teal-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p class="text-xs font-medium text-[#515154]">Iniciando CashMiner...</p>
   </div>
 
-  <!-- TELA DE LOGIN (ESTILO APPLE ID / PRIVACY SHEET) -->
-  <div id="login-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-5 bg-[#0c1011]">
-    <div class="glass-card w-full max-w-[400px] p-8 sm:p-9">
+  <!-- TELA DE LOGIN (ESTILO APPLE ID) -->
+  <div id="login-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-5 bg-[#f5f5f7]">
+    <div class="glass-card w-full max-w-[390px] p-8 sm:p-9">
       <div class="flex flex-col items-center text-center mb-7">
-        <div class="w-14 h-14 rounded-[18px] brand-badge flex items-center justify-center text-slate-950 font-bold text-2xl mb-4">
+        <div class="w-14 h-14 rounded-[18px] brand-badge flex items-center justify-center text-white font-bold text-2xl mb-4">
           ⚡
         </div>
-        <h1 class="text-2xl font-semibold text-white">CashMiner</h1>
-        <p class="text-xs text-slate-400 mt-1">Entre com sua conta de administrador</p>
+        <h1 class="text-2xl font-semibold text-[#1d1d1f]">CashMiner</h1>
+        <p class="text-xs text-[#86868b] mt-1">Entre com sua conta de administrador</p>
       </div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">E-mail</label>
+          <label class="block text-xs font-medium text-[#515154] mb-1.5">E-mail</label>
           <input
             type="email"
             id="login-email"
             required
             placeholder="nome@exemplo.com"
-            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-500"
+            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-400"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Senha</label>
+          <label class="block text-xs font-medium text-[#515154] mb-1.5">Senha</label>
           <input
             type="password"
             id="login-password"
             required
             placeholder="••••••••"
-            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-500"
+            class="input-field w-full px-3.5 py-2.5 text-sm placeholder-slate-400"
           />
         </div>
 
-        <div id="login-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300"></div>
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"></div>
 
         <button
           type="submit"
@@ -62,7 +62,7 @@
         </button>
       </form>
 
-      <p class="mt-7 text-center text-[11px] text-slate-500">
+      <p class="mt-7 text-center text-[11px] text-[#86868b]">
         Acesso Privado • Firebase Authentication
       </p>
     </div>
@@ -71,32 +71,32 @@
   <!-- APLICAÇÃO PRINCIPAL -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-    <!-- BARRA DE NAVEGAÇÃO TRANSLÚCIDA (MACOS STYLE) -->
+    <!-- BARRA DE NAVEGAÇÃO TRANSLÚCIDA -->
     <header class="apple-navbar sticky top-0 z-30">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <!-- Identidade -->
         <div class="flex items-center gap-3 shrink-0">
-          <div class="w-9 h-9 rounded-[11px] brand-badge flex items-center justify-center text-slate-950 font-bold text-base">
+          <div class="w-9 h-9 rounded-[11px] brand-badge flex items-center justify-center text-white font-bold text-base">
             ⚡
           </div>
           <div class="hidden sm:block">
-            <div class="font-semibold text-[15px] text-white leading-tight flex items-center gap-2">
+            <div class="font-semibold text-[15px] text-[#1d1d1f] leading-tight flex items-center gap-2">
               <span>CashMiner</span>
               <span class="euro-pill text-[10px] px-2 py-0.5 rounded-full font-semibold">EU • €</span>
             </div>
-            <div class="text-[11px] text-slate-400">Amazon.nl &amp; Pinterest Studio</div>
+            <div class="text-[11px] text-[#86868b]">Amazon.nl &amp; Pinterest Studio</div>
           </div>
         </div>
 
         <!-- Controle Segmentado Central -->
         <nav class="segmented-control flex items-center gap-1" aria-label="Navegação principal">
-          <button id="tab-btn-radar" class="tab-btn tab-active px-3.5 py-1.5 font-medium cursor-pointer">
+          <button id="tab-btn-radar" class="tab-btn tab-active px-4 py-1.5 font-medium cursor-pointer">
             Radar
           </button>
-          <button id="tab-btn-content" class="tab-btn px-3.5 py-1.5 font-medium text-slate-400 hover:text-white cursor-pointer">
+          <button id="tab-btn-content" class="tab-btn px-4 py-1.5 font-medium cursor-pointer">
             Conteúdo
           </button>
-          <button id="tab-btn-links" class="tab-btn px-3.5 py-1.5 font-medium text-slate-400 hover:text-white cursor-pointer">
+          <button id="tab-btn-links" class="tab-btn px-4 py-1.5 font-medium cursor-pointer">
             Links &amp; /go/
           </button>
         </nav>
@@ -105,7 +105,7 @@
         <div class="flex items-center gap-2 shrink-0">
           <button
             id="api-status-btn"
-            class="px-3 py-1.5 rounded-full text-xs font-medium border border-amber-400/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20 transition flex items-center gap-2 cursor-pointer"
+            class="px-3 py-1.5 rounded-full text-xs font-medium border border-amber-400/50 bg-amber-50 text-amber-800 transition flex items-center gap-2 cursor-pointer"
           >
             <span id="api-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="api-status-text" class="hidden md:inline">Configurar API</span>
@@ -114,7 +114,7 @@
           <button
             id="logout-btn"
             title="Encerrar sessão"
-            class="btn-secondary px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
+            class="btn-secondary px-3 py-1.5 text-xs font-medium cursor-pointer"
           >
             Sair
           </button>
@@ -122,20 +122,20 @@
       </div>
     </header>
 
-    <!-- FOLHA DE AJUSTES DAS APIs (DISCLOSURE SHEET) -->
+    <!-- FOLHA DE AJUSTES DAS APIs -->
     <section id="api-config-panel" class="hidden max-w-xl w-full mx-auto mt-6 px-4 sm:px-6">
-      <div class="glass-card p-6 sm:p-7 space-y-5 border-teal-400/25">
+      <div class="glass-card p-6 sm:p-7 space-y-5">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-semibold text-white">Motores de Inteligência Artificial</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Groq principal (~1s) com reserva automática no Gemini</p>
+            <h2 class="text-base font-semibold text-[#1d1d1f]">Motores de Inteligência Artificial</h2>
+            <p class="text-xs text-[#86868b] mt-0.5">Groq principal (~1s) com reserva automática no Gemini</p>
           </div>
-          <button id="close-api-panel-btn" class="btn-secondary w-7 h-7 flex items-center justify-center text-xs text-slate-300 cursor-pointer" aria-label="Fechar">✕</button>
+          <button id="close-api-panel-btn" class="btn-secondary w-7 h-7 flex items-center justify-center text-xs cursor-pointer" aria-label="Fechar">✕</button>
         </div>
 
-        <div class="space-y-3.5 bg-[#0e1315] p-4 rounded-2xl border border-white/[0.06]">
+        <div class="space-y-3.5 bg-[#f5f5f7] p-4 rounded-2xl border border-black/[0.06]">
           <div>
-            <label class="block text-xs font-medium text-emerald-300 mb-1.5">
+            <label class="block text-xs font-medium text-[#047857] mb-1.5">
               Chave Groq (Principal • gsk_...)
             </label>
             <input
@@ -147,7 +147,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-teal-300 mb-1.5">
+            <label class="block text-xs font-medium text-[#0f766e] mb-1.5">
               Chave Gemini (Reserva Opcional • AIzaSy...)
             </label>
             <input
@@ -160,7 +160,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="text-[11px] text-slate-400">🔒 Salvo apenas neste navegador</span>
+          <span class="text-[11px] text-[#86868b]">🔒 Salvo apenas neste navegador</span>
           <div class="flex items-center gap-2">
             <button
               id="clear-api-keys-btn"
@@ -182,35 +182,34 @@
     <!-- ÁREA DE TRABALHO PRINCIPAL -->
     <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
 
-      <!-- BARRA DE STATUS DISCRETA (REVELAÇÃO PROGRESSIVA) -->
-      <section class="glass-card px-4 py-2.5">
+      <!-- BARRA DE STATUS DISCRETA (LOG RECOLHIDO POR PADRÃO) -->
+      <section class="glass-card px-4 py-3">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span id="live-status-dot" class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
-            <span id="live-status-label" class="text-xs text-slate-300 truncate">Pronto para executar</span>
+            <span id="live-status-dot" class="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0"></span>
+            <span id="live-status-label" class="text-xs truncate">Pronto para executar</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span id="live-timer-badge" class="tabular-nums text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.05] text-slate-300">0.0s</span>
+            <span id="live-timer-badge" class="tabular-nums text-[11px] px-2.5 py-0.5 rounded-full bg-[#f2f2f7] text-[#515154] font-medium">0.0s</span>
             <button
               type="button"
               id="toggle-log-btn"
-              class="text-[11px] font-medium text-teal-300 hover:text-teal-200 px-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition cursor-pointer"
+              class="text-[11px] font-semibold text-[#0f766e] hover:bg-[#f2f2f7] px-2.5 py-1 rounded-lg transition cursor-pointer"
             >
               Detalhes ▾
             </button>
           </div>
         </div>
 
-        <!-- Gaveta de Log Recolhida por Padrão -->
-        <div id="log-drawer" class="hidden mt-3 pt-3 border-t border-white/[0.07] space-y-2">
+        <div id="log-drawer" class="hidden mt-3 pt-3 border-t border-black/[0.06] space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-medium text-slate-400">Histórico de execução da sessão</span>
-            <button id="clear-log-btn" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-white/[0.05] cursor-pointer">
+            <span class="text-[11px] font-medium text-[#86868b]">Histórico de execução da sessão</span>
+            <button id="clear-log-btn" class="btn-secondary text-[11px] px-2.5 py-0.5 cursor-pointer">
               Limpar
             </button>
           </div>
-          <div id="execution-log-list" class="bg-[#0b0f10] border border-white/[0.06] rounded-xl p-3 max-h-32 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-300">
-            <div>[Sistema] Interface modular carregada.</div>
+          <div id="execution-log-list" class="bg-[#1d1d1f] rounded-xl p-3 max-h-32 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-200">
+            <div>[Sistema] Interface Apple Studio carregada.</div>
           </div>
         </div>
       </section>
@@ -220,8 +219,8 @@
         <div class="glass-card p-6 sm:p-7 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-white">Radar de Oportunidades</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Descubra produtos visuais com margem em Euro (€) para Amazon.nl e Bol.com</p>
+              <h2 class="text-lg font-semibold">Radar de Oportunidades</h2>
+              <p class="text-xs text-[#86868b] mt-0.5">Descubra produtos visuais com margem em Euro (€) para Amazon.nl e Bol.com</p>
             </div>
             <div class="flex flex-wrap gap-1.5 text-xs">
               <button type="button" class="niche-chip px-3 py-1 cursor-pointer" data-niche="Cozy Gaming Setup & RGB Desk Accessories">
@@ -236,31 +235,35 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-            <div class="md:col-span-5">
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Nicho ou Subnicho</label>
+          <!-- Campos com largura ampla para não cortar texto no tablet -->
+          <div class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Nicho ou Subnicho</label>
               <input id="radar-niche" type="text" value="Cozy Gaming Setup & RGB Desk Accessories" class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
-            <div class="md:col-span-4">
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Marketplace</label>
-              <select id="radar-market" class="input-field w-full px-3.5 py-2.5 text-sm">
-                <option value="Holanda / Europa (Amazon.nl & Bol.com)">Holanda (Amazon.nl &amp; Bol.com)</option>
-                <option value="União Europeia Geral (Amazon.nl / Amazon.de / Amazon.es)">União Europeia (NL / DE / ES)</option>
-                <option value="Brasil (Amazon BR / Shopee / Mercado Livre)">Brasil (Amazon BR / Shopee)</option>
-              </select>
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma</label>
-              <select id="radar-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
-                <option value="Inglês (EU / Internacional)">Inglês (EU)</option>
-                <option value="Holandês / Nederlands (Local NL/BE)">Holandês (NL/BE)</option>
-                <option value="Português do Brasil (Revisão)">Português</option>
-              </select>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Marketplace</label>
+                <select id="radar-market" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="Holanda / Europa (Amazon.nl & Bol.com)">Holanda / Europa (Amazon.nl &amp; Bol.com)</option>
+                  <option value="União Europeia Geral (Amazon.nl / Amazon.de / Amazon.es)">União Europeia (Amazon NL / DE / ES)</option>
+                  <option value="Brasil (Amazon BR / Shopee / Mercado Livre)">Brasil (Amazon BR / Shopee / ML)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Idioma dos Resultados</label>
+                <select id="radar-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="Inglês (EU / Internacional)">Inglês (EU / Internacional)</option>
+                  <option value="Holandês / Nederlands (Local NL/BE)">Holandês / Nederlands (NL/BE)</option>
+                  <option value="Português do Brasil (Revisão)">Português do Brasil</option>
+                </select>
+              </div>
             </div>
           </div>
 
           <div class="flex justify-end pt-1">
-            <button id="radar-btn" class="btn-action w-full sm:w-auto px-6 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            <button id="radar-btn" class="btn-action w-full sm:w-auto px-7 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
               <span>Minerar Produtos</span>
             </button>
           </div>
@@ -273,40 +276,43 @@
       <div id="view-content" class="hidden space-y-6">
         <div class="glass-card p-6 sm:p-7 space-y-5">
           <div>
-            <h2 class="text-lg font-semibold text-white">Estúdio de Conteúdo Faceless</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Crie Pins otimizados para SEO com aviso #ad, roteiros curtos e mini-reviews</p>
+            <h2 class="text-lg font-semibold">Estúdio de Conteúdo Faceless</h2>
+            <p class="text-xs text-[#86868b] mt-0.5">Crie Pins otimizados para SEO com aviso #ad, roteiros curtos e mini-reviews</p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="space-y-3.5">
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Produto</label>
-              <input id="copy-product" type="text" placeholder="Ex: Govee RGBIC Light Bars" class="input-field w-full px-3.5 py-2.5 text-sm" />
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Nome do Produto</label>
+              <input id="copy-product" type="text" placeholder="Ex: Govee 5M RGBIC LED Light Strip with Remote" class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Formato</label>
-              <select id="copy-format" class="input-field w-full px-3.5 py-2.5 text-sm">
-                <option value="Pin Viral + Título/Descrição SEO com #ad (Pinterest -> Link /go/)">Pin Pinterest SEO + #ad</option>
-                <option value="Vídeo Curto de Demonstração 30s (YouTube Shorts / Reels EU)">Vídeo Curto 30s (Shorts/Reels)</option>
-                <option value="Mini-Review Objetivo estilo 'Amazon.nl Find Tested'">Mini-Review "Amazon.nl Find"</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma</label>
-              <select id="copy-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
-                <option value="Inglês (English - EU/NL)">Inglês (EU/NL)</option>
-                <option value="Holandês (Nederlands - Amazon.nl/Bol.com)">Holandês (NL/BE)</option>
-                <option value="Português do Brasil">Português</option>
-              </select>
-            </div>
-          </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Principal Benefício</label>
-            <input id="copy-benefit" type="text" placeholder="Ex: Transforms a plain desk into a cozy gaming setup in 5 minutes" class="input-field w-full px-3.5 py-2.5 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Formato &amp; Canal</label>
+                <select id="copy-format" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="Pin Viral + Título/Descrição SEO com #ad (Pinterest -> Link /go/)">Pin Pinterest SEO + #ad</option>
+                  <option value="Vídeo Curto de Demonstração 30s (YouTube Shorts / Reels EU)">Vídeo Curto 30s (Shorts / Reels)</option>
+                  <option value="Mini-Review Objetivo estilo 'Amazon.nl Find Tested'">Mini-Review "Amazon.nl Find"</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Idioma</label>
+                <select id="copy-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
+                  <option value="Inglês (English - EU/NL)">Inglês (EU / NL)</option>
+                  <option value="Holandês (Nederlands - Amazon.nl/Bol.com)">Holandês (NL / BE)</option>
+                  <option value="Português do Brasil">Português do Brasil</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Principal Benefício</label>
+              <input id="copy-benefit" type="text" placeholder="Ex: Transform any room into a cozy gaming setup in seconds" class="input-field w-full px-3.5 py-2.5 text-sm" />
+            </div>
           </div>
 
           <div class="flex justify-end pt-1">
-            <button id="copy-btn" class="btn-action w-full sm:w-auto px-6 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+            <button id="copy-btn" class="btn-action w-full sm:w-auto px-7 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
               <span>Gerar Roteiro</span>
             </button>
           </div>
@@ -316,12 +322,12 @@
         <div id="copy-output-box" class="hidden glass-card p-6 sm:p-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-teal-400 border-t-transparent rounded-full animate-spin"></div>
-              <h3 class="text-sm font-semibold text-white">Roteiro Gerado</h3>
-              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">Conectando...</span>
+              <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+              <h3 class="text-sm font-semibold">Roteiro Gerado</h3>
+              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-50 text-[#0f766e] border border-teal-200 font-medium">Conectando...</span>
             </div>
             <div class="flex items-center gap-2">
-              <button id="copy-cancel-btn" class="px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-xs text-red-300 cursor-pointer">
+              <button id="copy-cancel-btn" class="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-xs text-red-700 font-medium cursor-pointer">
                 Parar
               </button>
               <button id="copy-output-btn" class="btn-secondary px-3.5 py-1.5 text-xs font-medium cursor-pointer">
@@ -329,7 +335,7 @@
               </button>
             </div>
           </div>
-          <pre id="copy-output" class="whitespace-pre-wrap text-[13.5px] text-slate-100 font-sans leading-relaxed bg-[#0e1315] p-5 rounded-2xl border border-white/[0.06] min-h-[120px]"></pre>
+          <pre id="copy-output" class="whitespace-pre-wrap text-[13.5px] text-[#1d1d1f] font-sans leading-relaxed bg-[#f5f5f7] p-5 rounded-2xl border border-black/[0.06] min-h-[120px]"></pre>
         </div>
       </div>
 
@@ -339,18 +345,18 @@
         <div class="glass-card p-6 sm:p-7 space-y-4 flex flex-col justify-between">
           <div class="space-y-4">
             <div>
-              <h2 class="text-lg font-semibold text-white">Rastreador UTM</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Identifique qual canal gera cliques na Amazon.nl</p>
+              <h2 class="text-lg font-semibold">Rastreador UTM</h2>
+              <p class="text-xs text-[#86868b] mt-0.5">Identifique qual canal gera cliques na Amazon.nl</p>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Link de Afiliado (SiteStripe)</label>
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Link de Afiliado (SiteStripe)</label>
               <input id="utm-url" type="url" placeholder="https://www.amazon.nl/dp/..." class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Canal</label>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Canal</label>
                 <select id="utm-source" class="input-field w-full px-3.5 py-2.5 text-sm">
                   <option value="pinterest">Pinterest</option>
                   <option value="youtube_shorts">YouTube Shorts</option>
@@ -359,18 +365,18 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Campanha</label>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Campanha</label>
                 <input id="utm-campaign" type="text" placeholder="nl_gaming_01" class="input-field w-full px-3.5 py-2.5 text-sm" />
               </div>
             </div>
 
-            <div id="utm-result-box" class="hidden p-3 rounded-xl bg-[#0e1315] border border-white/[0.08] flex items-center justify-between gap-2">
-              <input id="utm-result" readonly class="bg-transparent text-xs text-emerald-400 flex-1 outline-none font-mono" />
-              <button id="copy-utm-btn" class="btn-secondary px-3 py-1 text-xs cursor-pointer">Copiar</button>
+            <div id="utm-result-box" class="hidden p-3 rounded-xl bg-[#f5f5f7] border border-black/[0.08] flex items-center justify-between gap-2">
+              <input id="utm-result" readonly class="bg-transparent text-xs text-[#047857] flex-1 outline-none font-mono" />
+              <button id="copy-utm-btn" class="btn-secondary px-3 py-1 text-xs font-medium cursor-pointer">Copiar</button>
             </div>
           </div>
 
-          <button id="build-utm-btn" class="w-full py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-sm font-semibold transition cursor-pointer mt-2">
+          <button id="build-utm-btn" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold transition cursor-pointer mt-2">
             Gerar Link Rastreável
           </button>
         </div>
@@ -380,25 +386,25 @@
           <div class="space-y-4">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h2 class="text-lg font-semibold text-white">Página Ponte (/go/)</h2>
-                <p class="text-xs text-slate-400 mt-0.5">Redirecionamento limpo em 2s com aviso #ad</p>
+                <h2 class="text-lg font-semibold">Página Ponte (/go/)</h2>
+                <p class="text-xs text-[#86868b] mt-0.5">Redirecionamento limpo em 2s com aviso #ad</p>
               </div>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#f5efe6] text-[#1c1917] font-semibold shrink-0">Bege + Laranja</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#f5efe6] text-[#1c1917] border border-[#e7dec8] font-semibold shrink-0">Bege + Laranja</span>
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Título da Oferta</label>
-              <input id="go-title" type="text" placeholder="RGBIC Cozy Desk Lights • Amazon.nl Find" class="input-field w-full px-3.5 py-2.5 text-sm" />
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Título da Oferta</label>
+              <input id="go-title" type="text" placeholder="Govee RGBIC Light Strip • Amazon.nl Find" class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Link de Destino (Amazon.nl)</label>
+              <label class="block text-xs font-medium text-[#515154] mb-1.5">Link de Destino (Amazon.nl)</label>
               <input id="go-dest" type="url" placeholder="https://www.amazon.nl/..." class="input-field w-full px-3.5 py-2.5 text-sm" />
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Idioma da Página</label>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Idioma da Página</label>
                 <select id="go-lang" class="input-field w-full px-3.5 py-2.5 text-sm">
                   <option value="en">Inglês (EU)</option>
                   <option value="nl">Holandês (NL)</option>
@@ -406,7 +412,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Arquivo HTML</label>
+                <label class="block text-xs font-medium text-[#515154] mb-1.5">Arquivo HTML</label>
                 <input id="go-filename" type="text" value="desk-lights.html" class="input-field w-full px-3.5 py-2.5 text-sm" />
               </div>
             </div>
@@ -421,7 +427,7 @@
     </main>
   </div>
 
-  <!-- Controle discreto da gaveta de detalhes do log -->
+  <!-- Controle da gaveta de detalhes do log -->
   <script>
     document.getElementById("toggle-log-btn").addEventListener("click", function () {
       const drawer = document.getElementById("log-drawer");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,7 +23,7 @@
   <!-- TELA DE CARREGAMENTO INICIAL -->
   <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070b14]">
     <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-    <p class="text-sm text-slate-400">Verificando sessão segura...</p>
+    <p class="text-sm text-slate-400">A verificar sessão segura...</p>
   </div>
 
   <!-- TELA DE LOGIN (FIREBASE AUTH) -->
@@ -35,7 +35,7 @@
         </div>
         <div>
           <h1 class="text-xl font-bold text-white">CashMiner • Acesso Restrito</h1>
-          <p class="text-xs text-slate-400">EU Marketplace Radar & Faceless Copys</p>
+          <p class="text-xs text-slate-400">EU Marketplace Radar &amp; Faceless Copys</p>
         </div>
       </div>
 
@@ -52,7 +52,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Senha</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Palavra-passe</label>
           <input
             type="password"
             id="login-password"
@@ -79,7 +79,7 @@
     </div>
   </div>
 
-  <!-- APLICAÇÃO PRINCIPAL (EXIBIDA APÓS LOGIN) -->
+  <!-- APLICAÇÃO PRINCIPAL -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
     <!-- HEADER -->
     <header class="border-b border-slate-800/80 bg-[#0b1120]/90 sticky top-0 z-30 backdrop-blur">
@@ -93,7 +93,7 @@
               <span>Faceless Affiliate Radar</span>
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">EU • €</span>
             </div>
-            <div class="text-xs text-slate-400">Inteligência Bol.com / Amazon.nl & Copys IA</div>
+            <div class="text-xs text-slate-400">Inteligência Bol.com / Amazon.nl &amp; Copys IA</div>
           </div>
         </div>
 
@@ -106,11 +106,11 @@
             ✨ Gerador de Conteúdo
           </button>
           <button onclick="switchTab('links')" id="tab-btn-links" class="tab-btn px-4 py-1.5 rounded-full font-medium text-slate-400 hover:text-white transition cursor-pointer">
-            🔗 Encurtador & /go/
+            🔗 Encurtador &amp; /go/
           </button>
         </nav>
 
-        <!-- AÇÕES DIREITA (API KEYS + LOGOUT) -->
+        <!-- AÇÕES DIREITA -->
         <div class="flex items-center gap-2">
           <button
             onclick="toggleApiModal()"
@@ -123,7 +123,7 @@
 
           <button
             onclick="handleLogout()"
-            title="Encerrar sessão"
+            title="Terminar sessão"
             class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-700 bg-slate-900 text-slate-300 hover:bg-red-950/50 hover:border-red-800 hover:text-red-300 transition cursor-pointer"
           >
             Sair
@@ -132,7 +132,7 @@
       </div>
     </header>
 
-    <!-- PAINEL DE CONFIGURAÇÃO DAS APIs (GROQ PRINCIPAL + GEMINI FALLBACK) -->
+    <!-- PAINEL DE CONFIGURAÇÃO DAS APIs -->
     <section id="api-config-panel" class="hidden max-w-2xl w-full mx-auto mt-8 px-4">
       <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
         <div class="flex items-center justify-between">
@@ -143,13 +143,12 @@
         </div>
 
         <p class="text-xs text-slate-400 leading-relaxed">
-          O <strong class="text-emerald-300">Groq (Llama 3.3 70B)</strong> é usado como motor principal por responder em <strong class="text-white">~1 segundo</strong> no plano gratuito. Se desejar, mantenha também sua chave do Gemini como reserva automática.
+          O <strong class="text-emerald-300">Groq (Llama 3.3 70B)</strong> é o motor principal (~1 segundo no plano gratuito). O campo do Gemini é opcional e usa <strong class="text-slate-200">Gemini 2.5 Flash</strong> como reserva.
         </p>
 
-        <!-- GROQ KEY -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5">
-            1. Chave API Groq — Motor Principal (gsk_...)
+            1. Chave API Groq — Motor Principal (começa por gsk_...)
           </label>
           <input
             type="password"
@@ -159,10 +158,9 @@
           />
         </div>
 
-        <!-- GEMINI KEY (FALLBACK) -->
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-            2. Chave API Gemini — Fallback Opcional (AIzaSy...)
+            2. Chave API Gemini — Fallback Opcional (começa por AIzaSy...)
           </label>
           <input
             type="password"
@@ -177,7 +175,7 @@
             onclick="saveApiKeys()"
             class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer"
           >
-            Salvar Configurações
+            Guardar Configurações
           </button>
           <button
             onclick="clearApiKeys()"
@@ -188,19 +186,19 @@
         </div>
 
         <div class="p-3.5 rounded-xl bg-indigo-950/30 border border-indigo-500/20 text-xs text-slate-300 leading-relaxed">
-          🔒 Suas chaves ficam armazenadas exclusivamente no <code class="text-indigo-300">localStorage</code> do seu navegador e nunca são enviadas para terceiros.
+          🔒 As chaves ficam guardadas exclusivamente no <code class="text-indigo-300">localStorage</code> do seu navegador.
         </div>
       </div>
     </section>
 
-    <!-- CONTEÚDO PRINCIPAL DAS ABAS -->
+    <!-- CONTEÚDO PRINCIPAL -->
     <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1">
 
       <!-- ABA 1: RADAR DE PRODUTOS -->
       <div id="view-radar" class="space-y-6">
         <div class="glass-card rounded-2xl p-6">
           <h2 class="text-lg font-bold text-white mb-1">🔥 Radar de Oportunidades • Marketplaces Europa (NL / EU)</h2>
-          <p class="text-sm text-slate-400 mb-5">Mineração instantânea de produtos com alta demanda visual e ticket em Euro (€) para Bol.com e Amazon.nl.</p>
+          <p class="text-sm text-slate-400 mb-5">Mineração instantânea de produtos com alta procura visual e valor em Euro (€) para Bol.com e Amazon.nl.</p>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="md:col-span-1">
@@ -210,17 +208,17 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Marketplace Alvo</label>
               <select id="radar-market" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500">
-                <option value="Holanda / Europa (Bol.com & Amazon.nl)">Holanda / Europa (Bol.com & Amazon.nl)</option>
+                <option value="Holanda / Europa (Bol.com & Amazon.nl)">Holanda / Europa (Bol.com &amp; Amazon.nl)</option>
                 <option value="União Europeia Geral (Amazon.de / Amazon.nl / Amazon.es)">União Europeia (Amazon DE / NL / ES)</option>
                 <option value="Brasil (Shopee / Mercado Livre / Amazon BR)">Brasil (Shopee / ML / Amazon BR)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Idioma dos Cards & Ganchos</label>
+              <label class="block text-xs text-slate-400 mb-1">Idioma dos Cards &amp; Ganchos</label>
               <select id="radar-lang" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500">
                 <option value="Inglês (EU / Internacional)">Inglês (EU / Internacional)</option>
                 <option value="Holandês / Nederlands (Local NL/BE)">Holandês / Nederlands (NL/BE)</option>
-                <option value="Português do Brasil (Revisão)">Português (Revisão)</option>
+                <option value="Português (Revisão)">Português (Revisão)</option>
               </select>
             </div>
             <div class="flex items-end">
@@ -238,7 +236,7 @@
       <div id="view-content" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-6">
           <h2 class="text-lg font-bold text-white mb-1">✨ Fábrica de Ativos Faceless • Conversão EU</h2>
-          <p class="text-sm text-slate-400 mb-5">Gere roteiros de demonstração, Pins SEO para Pinterest e mini-reviews sem mostrar o rosto.</p>
+          <p class="text-sm text-slate-400 mb-5">Gere guiões de demonstração, Pins SEO para Pinterest e mini-reviews sem mostrar o rosto.</p>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
@@ -246,7 +244,7 @@
               <input id="copy-product" type="text" placeholder="Ex: Portable Electric Milk Frother USB-C" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Formato & Canal de Tração</label>
+              <label class="block text-xs text-slate-400 mb-1">Formato &amp; Canal</label>
               <select id="copy-format" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500">
                 <option value="Pin Viral + Título/Descrição SEO (Pinterest -> Link /go/)">Pin Viral + SEO (Pinterest → Link /go/)</option>
                 <option value="Vídeo Curto de Demonstração 30s (YouTube Shorts / Reels EU)">Vídeo Demonstração 30s (Shorts / Reels EU)</option>
@@ -254,11 +252,11 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Idioma do Roteiro / Copy</label>
+              <label class="block text-xs text-slate-400 mb-1">Idioma do Guião / Copy</label>
               <select id="copy-lang" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500">
                 <option value="Inglês (English - EU/NL)">Inglês (English - EU/NL)</option>
                 <option value="Holandês (Nederlands - Bol.com/Amazon.nl)">Holandês (Nederlands - NL/BE)</option>
-                <option value="Português do Brasil">Português (PT-BR)</option>
+                <option value="Português">Português (PT)</option>
               </select>
             </div>
           </div>
@@ -279,7 +277,7 @@
             <div class="flex items-center gap-2.5">
               <div id="copy-stream-spinner" class="w-4 h-4 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
               <h3 class="font-bold text-white">📋 Ativo Gerado</h3>
-              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Conectando...</span>
+              <span id="copy-stream-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">A ligar...</span>
             </div>
             <div class="flex items-center gap-2">
               <button id="copy-cancel-btn" onclick="cancelActiveRequest()" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-800/70 hover:bg-red-900/60 text-xs text-red-200 cursor-pointer">
@@ -296,10 +294,9 @@
 
       <!-- ABA 3: ENCURTADOR & PÁGINA PONTE /GO/ -->
       <div id="view-links" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- GERADOR DE UTM -->
         <div class="glass-card rounded-2xl p-6 space-y-4">
           <h2 class="text-lg font-bold text-white">🔗 Rastreador de Links (UTM)</h2>
-          <p class="text-xs text-slate-400">Identifique qual canal (Pinterest, Shorts, Reels) está gerando cliques na Bol.com / Amazon.nl.</p>
+          <p class="text-xs text-slate-400">Identifique que canal (Pinterest, Shorts, Reels) gera cliques na Bol.com / Amazon.nl.</p>
 
           <div>
             <label class="block text-xs text-slate-400 mb-1">Link Oficial de Afiliado (Amazon.nl / Bol.com)</label>
@@ -331,7 +328,6 @@
           </div>
         </div>
 
-        <!-- GERADOR DE PÁGINA /GO/ -->
         <div class="glass-card rounded-2xl p-6 space-y-4">
           <h2 class="text-lg font-bold text-white">🚀 Gerador de Página Ponte (/go/)</h2>
           <p class="text-xs text-slate-400">Cria uma página HTML leve de redirecionamento seguro para usar nos Pins do Pinterest e Shorts.</p>
@@ -350,17 +346,17 @@
               <select id="go-lang" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
                 <option value="en">Inglês (EU / Internacional)</option>
                 <option value="nl">Holandês (Nederlands)</option>
-                <option value="pt">Português (Brasil)</option>
+                <option value="pt">Português</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Nome do Arquivo</label>
+              <label class="block text-xs text-slate-400 mb-1">Nome do Ficheiro</label>
               <input id="go-filename" type="text" value="deal.html" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white" />
             </div>
           </div>
 
           <button onclick="downloadGoPage()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold cursor-pointer">
-            Baixar Página /go/ Pronta (.html)
+            Descarregar Página /go/ Pronta (.html)
           </button>
         </div>
       </div>
@@ -409,7 +405,7 @@
       e.preventDefault();
       loginError.classList.add("hidden");
       loginBtn.disabled = true;
-      loginBtn.textContent = "Autenticando...";
+      loginBtn.textContent = "A autenticar...";
 
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
@@ -417,13 +413,13 @@
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        let msg = "Não foi possível entrar. Verifique seu e-mail e senha.";
+        let msg = "Não foi possível entrar. Verifique o e-mail e a palavra-passe.";
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
-          msg = "E-mail ou senha incorretos.";
+          msg = "E-mail ou palavra-passe incorretos.";
         } else if (err.code === "auth/unauthorized-domain") {
-          msg = "Domínio não autorizado no Firebase. Adicione 'jonnascc.github.io' em Authentication > Configurações > Domínios autorizados.";
+          msg = "Domínio não autorizado no Firebase. Adicione 'jonnascc.github.io' em Authentication > Definições > Domínios autorizados.";
         } else if (err.code === "auth/too-many-requests") {
-          msg = "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.";
+          msg = "Demasiadas tentativas seguidas. Aguarde alguns minutos e tente novamente.";
         }
         loginError.textContent = msg;
         loginError.classList.remove("hidden");
@@ -441,6 +437,7 @@
   <script>
     const GROQ_STORAGE_KEY = "cashminer_groq_api_key";
     const GEMINI_STORAGE_KEY = "cashminer_gemini_api_key";
+    const GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
     const SPINNER_SVG = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
     let activeUserAbort = null;
 
@@ -452,11 +449,11 @@
     }
 
     function getGroqKey() {
-      return localStorage.getItem(GROQ_STORAGE_KEY) || "";
+      return (localStorage.getItem(GROQ_STORAGE_KEY) || "").trim();
     }
 
     function getGeminiKey() {
-      return localStorage.getItem(GEMINI_STORAGE_KEY) || "";
+      return (localStorage.getItem(GEMINI_STORAGE_KEY) || "").trim();
     }
 
     function refreshApiStatus() {
@@ -476,8 +473,7 @@
       } else if (geminiKey) {
         btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 transition flex items-center gap-2 cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-indigo-400";
-        text.textContent = "Gemini Ativo (Cole Groq)";
-        document.getElementById("api-config-panel").classList.remove("hidden");
+        text.textContent = "Gemini 2.5 Ativo (Falta Groq)";
       } else {
         btn.className = "px-3.5 py-1.5 rounded-full text-xs font-medium border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-2 cursor-pointer";
         dot.className = "w-2 h-2 rounded-full bg-amber-400";
@@ -500,7 +496,17 @@
       const geminiVal = document.getElementById("gemini-key-input").value.trim();
 
       if (!groqVal && !geminiVal) {
-        alert("Insira sua chave da Groq (gsk_...) antes de salvar.");
+        alert("Cole a sua chave da Groq (gsk_...) antes de guardar.");
+        return;
+      }
+
+      if (groqVal && !groqVal.startsWith("gsk_")) {
+        alert("A chave da Groq deve começar por 'gsk_'. Verifique se não colou a chave no campo errado.");
+        return;
+      }
+
+      if (geminiVal && !geminiVal.startsWith("AIza")) {
+        alert("A chave do Gemini deve começar por 'AIza'. Verifique o segundo campo.");
         return;
       }
 
@@ -532,23 +538,23 @@
       });
     }
 
-    // MOTOR DE JSON ESTRUTURADO (GROQ PRINCIPAL -> GEMINI FALLBACK)
+    // MOTOR JSON ESTRUTURADO (GROQ PRINCIPAL -> GEMINI 2.5/2.0 FALLBACK)
     async function fetchStructuredProducts(promptText, onStatus) {
       const groqKey = getGroqKey();
       const geminiKey = getGeminiKey();
 
       if (!groqKey && !geminiKey) {
         toggleApiModal(true);
-        throw new Error("Configure sua chave gratuita da Groq (gsk_...) no painel acima.");
+        throw new Error("Configure a sua chave gratuita da Groq (gsk_...) no painel acima.");
       }
 
       cancelActiveRequest();
       activeUserAbort = new AbortController();
       const userSignal = activeUserAbort.signal;
+      let groqErrDetail = "";
 
-      // 1. TENTA GROQ PRIMEIRO (LLAMA 3.3 70B)
       if (groqKey) {
-        if (onStatus) onStatus("Minerando com Groq (Llama 3.3 70B)...");
+        if (onStatus) onStatus("A minerar com Groq (Llama 3.3 70B)...");
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 12000);
         const onAbort = () => controller.abort();
@@ -588,61 +594,67 @@
           }
 
           const errData = await res.json().catch(() => ({}));
-          const errMsg = errData?.error?.message || `Groq HTTP ${res.status}`;
-          if (!geminiKey) throw new Error(errMsg);
-          if (onStatus) onStatus("Groq oscilou. Alternando para fallback Gemini...");
+          groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
+          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
+          if (onStatus) onStatus("Groq falhou. A tentar fallback Gemini 2.5...");
         } catch (err) {
           clearTimeout(timer);
           userSignal.removeEventListener("abort", onAbort);
           if (userSignal.aborted) throw new Error("Operação cancelada.");
-          if (!geminiKey) throw err;
+          groqErrDetail = err.message;
+          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
         }
       }
 
-      // 2. FALLBACK GEMINI
       if (geminiKey) {
-        if (onStatus) onStatus("Consultando fallback Gemini...");
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:generateContent?key=${encodeURIComponent(geminiKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: userSignal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { responseMimeType: "application/json" }
-          })
-        });
+        let lastGeminiErr = "";
+        for (const model of GEMINI_FALLBACK_MODELS) {
+          if (onStatus) onStatus(`A consultar fallback ${model}...`);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: userSignal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
 
-        if (!res.ok) {
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+            const parsed = JSON.parse(raw);
+            const items = Array.isArray(parsed) ? parsed : (parsed.produtos || parsed.products || Object.values(parsed)[0] || []);
+            return { items, engine: `Gemini Fallback (${model})` };
+          }
+
           const errData = await res.json().catch(() => ({}));
-          throw new Error(errData?.error?.message || `Gemini HTTP ${res.status}`);
+          lastGeminiErr = errData?.error?.message || `Gemini HTTP ${res.status}`;
         }
 
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        const parsed = JSON.parse(raw);
-        const items = Array.isArray(parsed) ? parsed : (parsed.produtos || parsed.products || Object.values(parsed)[0] || []);
-        return { items, engine: "Gemini Fallback" };
+        const prefix = groqErrDetail ? `Groq (${groqErrDetail}) | ` : "";
+        throw new Error(`${prefix}Gemini: ${lastGeminiErr}`);
       }
     }
 
-    // MOTOR DE STREAMING EM TEMPO REAL (GROQ PRINCIPAL -> GEMINI FALLBACK)
+    // MOTOR DE STREAMING EM TEMPO REAL (GROQ PRINCIPAL -> GEMINI 2.5/2.0 FALLBACK)
     async function streamCopyText(promptText, onChunk, onStatus) {
       const groqKey = getGroqKey();
       const geminiKey = getGeminiKey();
 
       if (!groqKey && !geminiKey) {
         toggleApiModal(true);
-        throw new Error("Configure sua chave gratuita da Groq (gsk_...) no painel acima.");
+        throw new Error("Configure a sua chave gratuita da Groq (gsk_...) no painel acima.");
       }
 
       cancelActiveRequest();
       activeUserAbort = new AbortController();
       const userSignal = activeUserAbort.signal;
+      let groqErrDetail = "";
 
-      // 1. STREAMING GROQ
       if (groqKey) {
-        if (onStatus) onStatus("Gerando ao vivo (Groq Llama 3.3 70B)...");
+        if (onStatus) onStatus("A gerar ao vivo (Groq Llama 3.3 70B)...");
         try {
           const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
@@ -667,8 +679,8 @@
 
           if (!res.ok) {
             const errData = await res.json().catch(() => ({}));
-            const msg = errData?.error?.message || `Groq HTTP ${res.status}`;
-            if (!geminiKey) throw new Error(msg);
+            groqErrDetail = errData?.error?.message || `Groq HTTP ${res.status}`;
+            if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
           } else {
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -699,52 +711,58 @@
           }
         } catch (err) {
           if (userSignal.aborted) throw new Error("Geração interrompida.");
-          if (!geminiKey) throw err;
+          groqErrDetail = err.message;
+          if (!geminiKey) throw new Error(`Groq: ${groqErrDetail}`);
         }
       }
 
-      // 2. FALLBACK GEMINI STREAM
       if (geminiKey) {
-        if (onStatus) onStatus("Gerando via fallback Gemini...");
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite:streamGenerateContent?alt=sse&key=${encodeURIComponent(geminiKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: userSignal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }]
-          })
-        });
+        let lastGeminiErr = "";
+        for (const model of GEMINI_FALLBACK_MODELS) {
+          if (onStatus) onStatus(`A gerar via fallback ${model}...`);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(geminiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: userSignal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          });
 
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData?.error?.message || `Gemini HTTP ${res.status}`);
-        }
+          if (res.ok) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let buffer = "";
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buffer = "";
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-            const payload = trimmed.slice(5).trim();
-            if (!payload || payload === "[DONE]") continue;
-            try {
-              const json = JSON.parse(payload);
-              const piece = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-              if (piece) onChunk(piece);
-            } catch {}
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith("data:")) continue;
+                const payload = trimmed.slice(5).trim();
+                if (!payload || payload === "[DONE]") continue;
+                try {
+                  const json = JSON.parse(payload);
+                  const piece = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                  if (piece) onChunk(piece);
+                } catch {}
+              }
+            }
+            return `Gemini Fallback (${model})`;
           }
+
+          const errData = await res.json().catch(() => ({}));
+          lastGeminiErr = errData?.error?.message || `Gemini HTTP ${res.status}`;
         }
-        return "Gemini Fallback";
+
+        const prefix = groqErrDetail ? `Groq (${groqErrDetail}) | ` : "";
+        throw new Error(`${prefix}Gemini: ${lastGeminiErr}`);
       }
     }
 
@@ -766,8 +784,8 @@
           <div class="flex items-center gap-3.5">
             <div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
             <div>
-              <p id="radar-status-text" class="text-sm font-semibold text-white">Minerando produtos quentes...</p>
-              <p class="text-xs text-slate-400">Buscando oportunidades de alta margem para o mercado selecionado</p>
+              <p id="radar-status-text" class="text-sm font-semibold text-white">A minerar produtos quentes...</p>
+              <p class="text-xs text-slate-400">A procurar oportunidades de alta margem para o mercado selecionado</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -789,7 +807,7 @@
       const container = document.getElementById("radar-results");
 
       btn.disabled = true;
-      btn.innerHTML = `${SPINNER_SVG}<span>Minerando...</span>`;
+      btn.innerHTML = `${SPINNER_SVG}<span>A minerar...</span>`;
       container.innerHTML = renderRadarLoading();
 
       const startTime = performance.now();
@@ -841,7 +859,7 @@ Return strictly a JSON object with a single key "produtos" containing an array o
               onclick='sendToCopyGenerator(${JSON.stringify(item.nome)}, ${JSON.stringify(item.dor)})'
               class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-white transition cursor-pointer"
             >
-              Criar Roteiro / Pin para este Produto →
+              Criar Guião / Pin para este Produto →
             </button>
           </div>
         `).join("");
@@ -857,7 +875,6 @@ Return strictly a JSON object with a single key "produtos" containing an array o
     function sendToCopyGenerator(productName, benefit) {
       document.getElementById("copy-product").value = productName;
       document.getElementById("copy-benefit").value = benefit;
-      // Sincroniza o idioma escolhido no Radar com o Gerador
       document.getElementById("copy-lang").value = document.getElementById("radar-lang").value;
       switchTab("content");
     }
@@ -871,167 +888,4 @@ Return strictly a JSON object with a single key "produtos" containing an array o
       const outBox = document.getElementById("copy-output-box");
       const outEl = document.getElementById("copy-output");
       const badge = document.getElementById("copy-stream-badge");
-      const spinner = document.getElementById("copy-stream-spinner");
-      const cancelBtn = document.getElementById("copy-cancel-btn");
-
-      if (!product) {
-        alert("Informe o nome do produto.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = `${SPINNER_SVG}<span>Gerando...</span>`;
-      outEl.textContent = "";
-      outBox.classList.remove("hidden");
-      spinner.classList.remove("hidden");
-      cancelBtn.classList.remove("hidden");
-      badge.textContent = "Conectando...";
-      badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
-
-      const prompt = `Create a high-converting faceless affiliate marketing asset for the European market (Bol.com / Amazon.nl).
-Language: ${lang}
-Product: ${product}
-Format: ${format}
-Core Benefit: ${benefit || "Practical, time-saving and high value for money"}
-
-Structure clearly with:
-1. 3 SCROLL-STOPPING HOOKS / HEADLINES (0-3s attention grabbers or SEO Pin Titles)
-2. SCENE-BY-SCENE VISUAL SCRIPT OR PIN DESIGN GUIDE (What to show on screen + On-screen text overlay + Short voiceover/caption)
-3. CONVERSION DESCRIPTION + CALL TO ACTION (Directing buyers cleanly to check the official deal via link/button)
-4. 6 HIGH-INTENT SEARCH KEYWORDS / HASHTAGS (Optimized for EU search discovery)`;
-
-      const startTime = performance.now();
-
-      try {
-        const engineUsed = await streamCopyText(
-          prompt,
-          (chunk) => {
-            outEl.textContent += chunk;
-          },
-          (statusMsg) => {
-            badge.textContent = statusMsg;
-          }
-        );
-        const totalTime = ((performance.now() - startTime) / 1000).toFixed(2);
-        badge.textContent = `Concluído em ${totalTime}s (${engineUsed})`;
-        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-      } catch (err) {
-        badge.textContent = "Interrompido";
-        badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/30";
-        if (!outEl.textContent) {
-          outEl.textContent = `⚠️ ${err.message}`;
-        }
-      } finally {
-        spinner.classList.add("hidden");
-        cancelBtn.classList.add("hidden");
-        btn.disabled = false;
-        btn.innerHTML = `<span>Gerar Copy em Tempo Real</span>`;
-      }
-    }
-
-    function buildUtmLink() {
-      const base = document.getElementById("utm-url").value.trim();
-      const source = document.getElementById("utm-source").value;
-      const campaign = document.getElementById("utm-campaign").value.trim() || "eu_deal_01";
-
-      if (!base) {
-        alert("Cole o link original de afiliado primeiro.");
-        return;
-      }
-
-      try {
-        const url = new URL(base);
-        url.searchParams.set("utm_source", source);
-        url.searchParams.set("utm_medium", "faceless_eu");
-        url.searchParams.set("utm_campaign", campaign);
-
-        document.getElementById("utm-result").value = url.toString();
-        document.getElementById("utm-result-box").classList.remove("hidden");
-      } catch {
-        alert("Insira uma URL válida começando com https://");
-      }
-    }
-
-    function downloadGoPage() {
-      const title = document.getElementById("go-title").value.trim() || "Featured Deal";
-      const dest = document.getElementById("go-dest").value.trim();
-      const lang = document.getElementById("go-lang").value;
-      const filename = document.getElementById("go-filename").value.trim() || "deal.html";
-
-      if (!dest) {
-        alert("Informe o link de destino do afiliado.");
-        return;
-      }
-
-      const i18n = {
-        en: {
-          htmlLang: "en",
-          heading: "🔒 Checking official store offer...",
-          sub: "You will be redirected automatically in 2 seconds.",
-          cta: "Go to Official Deal →"
-        },
-        nl: {
-          htmlLang: "nl",
-          heading: "🔒 Officiële aanbieding controleren...",
-          sub: "Je wordt binnen 2 seconden automatisch doorgestuurd.",
-          cta: "Bekijk Officiële Aanbieding →"
-        },
-        pt: {
-          htmlLang: "pt-BR",
-          heading: "🔒 Verificando oferta oficial...",
-          sub: "Você será redirecionado automaticamente em 2 segundos.",
-          cta: "Acessar Oferta Agora →"
-        }
-      }[lang] || {
-        htmlLang: "en",
-        heading: "🔒 Checking official store offer...",
-        sub: "You will be redirected automatically in 2 seconds.",
-        cta: "Go to Official Deal →"
-      };
-
-      const htmlContent = `<!DOCTYPE html>
-<html lang="${i18n.htmlLang}">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title}</title>
-  <meta http-equiv="refresh" content="2;url=${dest}" />
-  <style>
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#090d16; color:#f8fafc; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; padding:20px; }
-    .card { max-width:420px; background:#111827; border:1px solid #1f2937; border-radius:16px; padding:32px; box-shadow:0 20px 40px rgba(0,0,0,0.4); }
-    .btn { display:inline-block; margin-top:20px; padding:12px 24px; background:#4f46e5; color:#fff; text-decoration:none; border-radius:10px; font-weight:600; }
-    .muted { color:#94a3b8; font-size:14px; margin-top:8px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h2>${i18n.heading}</h2>
-    <p class="muted"><strong>${title}</strong></p>
-    <p class="muted">${i18n.sub}</p>
-    <a class="btn" href="${dest}" rel="nofollow sponsored">${i18n.cta}</a>
-  </div>
-  <script>setTimeout(function(){ window.location.href = ${JSON.stringify(dest)}; }, 2000);<\/script>
-</body>
-</html>`;
-
-      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename.endsWith(".html") ? filename : filename + ".html";
-      a.click();
-    }
-
-    function copyTextFrom(elementId) {
-      const text = document.getElementById(elementId).textContent;
-      navigator.clipboard.writeText(text);
-      alert("Copiado para a área de transferência!");
-    }
-
-    function copyInputFrom(elementId) {
-      const val = document.getElementById(elementId).value;
-      navigator.clipboard.writeText(val);
-      alert("Link copiado!");
-    }
-  </script>
-</body>
-</html>
+      const
